@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-ef-variant="projector-standard">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Observer Pattern — Interactive Presentation (Endfield UI Light)</title>
+</head>
+<body>
+  <!-- Persistent Endfield Tri-Color Strip -->
+  <div class="ef-tri-strip" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ================================================================
+           SLIDE 00 — MINIMAL SHOWCASE COVER + ANIMEJS.COM STARTUP
+           ================================================================ -->
+      <section id="slide-cover" data-scene="cover">
+        <div class="slide-shell cover-shell">
+          <div class="cover-top">
+            <div class="ef-eyebrow"><span class="slash">//</span>BEHAVIORAL DESIGN PATTERN</div>
+            <div class="ef-tag ef-tag--signal">No.06 // OBSERVER</div>
+          </div>
+
+          <div class="cover-stage">
+            <svg id="cover-kinetic-svg" class="cover-kinetic-svg" viewBox="0 0 1520 760" preserveAspectRatio="xMidYMid slice">
+              <!-- LAYER 1: Frame & Rings -->
+              <g data-layer="1-bg">
+                <path class="k-draw" d="M 960,95 L 1460,95 L 1460,595 L 960,595 Z" fill="none" stroke="#141414" stroke-width="2.5" />
+                <path class="k-draw" d="M 1010,145 L 1410,145 L 1410,545 L 1010,545 Z" fill="none" stroke="#767670" stroke-width="2" stroke-dasharray="10 8" />
+                <circle class="k-ring" cx="1210" cy="345" r="190" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="18 12" />
+                <circle class="k-ring-2" cx="1210" cy="345" r="132" fill="none" stroke="#141414" stroke-width="3.5" />
+                <circle class="k-ring" cx="1210" cy="345" r="78" fill="none" stroke="#767670" stroke-width="2.5" />
+              </g>
+              <!-- LAYER 2: Spokes & Matrix -->
+              <g data-layer="2-paths">
+                <path class="k-draw" d="M 1210,345 L 1210,155 M 1210,345 L 1374,250 M 1210,345 L 1374,440 M 1210,345 L 1210,535 M 1210,345 L 1046,440 M 1210,345 L 1046,250" fill="none" stroke="#141414" stroke-width="2.5" />
+                <g id="cover-bars"></g>
+              </g>
+              <!-- LAYER 3: Expanding Pulse Ring (under nodes) -->
+              <g data-layer="3-packets">
+                <circle class="k-pulse" cx="1210" cy="345" r="8" fill="none" stroke="#141414" stroke-width="3.5" opacity="0" />
+              </g>
+              <!-- LAYER 4: Opaque Subject Core & Orbital Observer Nodes -->
+              <g data-layer="4-nodes" id="cover-nodes">
+                <rect class="k-node" x="1192" y="137" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1356" y="232" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1356" y="422" width="36" height="36" fill="#FFFA00" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1192" y="517" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1028" y="422" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1028" y="232" width="36" height="36" fill="#FFFA00" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-core" x="1174" y="309" width="72" height="72" fill="#FFFA00" stroke="#141414" stroke-width="4" />
+                <rect class="k-core-in" x="1196" y="331" width="28" height="28" fill="#141414" />
+              </g>
+            </svg>
+
+            <div class="cover-title-block">
+              <div class="ef-eyebrow cover-sub-anim"><span class="slash">//</span>MẪU THIẾT KẾ HÀNH VI</div>
+              <h1 id="cover-wordmark" class="cover-wordmark" aria-label="OBSERVER">
+                <span class="cover-char">O</span><span class="cover-char">B</span><span class="cover-char">S</span><span class="cover-char">E</span><span class="cover-char">R</span><span class="cover-char">V</span><span class="cover-char">E</span><span class="cover-char">R</span>
+              </h1>
+              <div class="cover-wordmark-hollow cover-sub-anim">DESIGN PATTERN</div>
+              <div class="cover-accent-rule cover-bar-anim"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 01 — 1. ĐẶT RA VẤN ĐỀ (HERO GROUNDED ON FLOOR + RAISED PANEL)
+           ================================================================ -->
+      <section id="slide-problem" data-scene="problem">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>01 &nbsp;|&nbsp; PROBLEM DESCRIPTION</div>
+              <h2 class="slide-title">1. Đặt ra vấn đề</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">01 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="scene1-cinema">
+              <!-- Raised Floating Passive Skills Overlay (upper-left) -->
+              <div class="s1-overlay-panel">
+                <div class="passive-panel-title">
+                  <span>PASSIVE SKILLS SYSTEM</span>
+                </div>
+
+                <div id="s1-card-slow" class="passive-card">
+                  <div class="passive-card-head">
+                    <span class="passive-card-name">Passive: Slowdown</span>
+                    <span id="s1-pill-slow" class="passive-status-pill">STANDBY</span>
+                  </div>
+                  <div class="passive-card-rule">If Hero is InBush → Slowed</div>
+                </div>
+
+                <div id="s1-card-rage" class="passive-card">
+                  <div class="passive-card-head">
+                    <span class="passive-card-name">Passive: Rage</span>
+                    <span id="s1-pill-rage" class="passive-status-pill">STANDBY</span>
+                  </div>
+                  <div class="passive-card-rule">If Health is Low → Attack +50%</div>
+                </div>
+              </div>
+
+              <!-- Full-Bleed 16:9 Game Stage SVG (5 standardized layers) -->
+              <svg class="scene1-svg" viewBox="0 0 1500 720" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <filter id="glow-rage" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="10" result="b" />
+                    <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                  </filter>
+                </defs>
+
+                <!-- LAYER 1: Pixel-art Twilight Sunset Backdrop -->
+                <g data-layer="1-bg">
+                  <image href="./assets/scene1-bg.jpg" x="0" y="0" width="1500" height="720" preserveAspectRatio="xMidYMid slice" />
+                </g>
+
+                <!-- LAYER 2: Dotted Trigger Connectors (under characters & bush) -->
+                <g data-layer="2-paths">
+                  <path id="s1-link-slow" d="M 488,188 C 635,195 730,520 860,555" fill="none" stroke="#FFFA00" stroke-width="5.5" stroke-dasharray="11 9" opacity="0" />
+                  <path id="s1-link-rage" d="M 488,332 C 675,390 885,545 1045,515" fill="none" stroke="#FF3B30" stroke-width="5.5" stroke-dasharray="11 9" opacity="0" />
+                </g>
+
+                <!-- LAYER 4a: HERO LAYER (Grounded on stone floor y=672! Behind Bush!) -->
+                <g data-layer="4-nodes">
+                  <g id="s1-hero-wrap" transform="translate(1060, 404)">
+                    <!-- Rage Aura (behind Hero sprite) -->
+                    <g id="s1-rage-aura" opacity="0">
+                      <ellipse cx="0" cy="140" rx="92" ry="132" fill="rgba(255, 45, 32, 0.42)" filter="url(#glow-rage)" />
+                      <path d="M -78,248 L -54,110 L -32,165 L 0,30 L 34,160 L 58,105 L 78,248 Z" fill="none" stroke="#FFFA00" stroke-width="4" />
+                    </g>
+
+                    <!-- Ground contact shadow directly on rocky ledge -->
+                    <ellipse cx="4" cy="268" rx="66" ry="13" fill="rgba(10,5,14,0.78)" />
+
+                    <!-- Hero Sprite (feet at local y=270 -> world y=674 right on stone floor!) -->
+                    <g id="s1-hero-sprite">
+                      <image href="./assets/sprite-hero.png" x="-86" y="0" width="172" height="270" style="image-rendering: pixelated;" />
+                    </g>
+
+                    <!-- HP Bar above Hero -->
+                    <g id="s1-hp-bar" transform="translate(-82, -38)">
+                      <rect x="0" y="0" width="164" height="26" fill="#141414" stroke="#FFFFFF" stroke-width="3.5" />
+                      <rect id="s1-hp-fill" x="4" y="4" width="156" height="18" fill="#00E676" />
+                    </g>
+                  </g>
+                </g>
+
+                <!-- LAYER 5: FOREGROUND BUSH (IN FRONT of Hero's legs!), PUMPKIN & SLASH FX -->
+                <g data-layer="5-overlays">
+                  <g id="s1-bush" transform="translate(860, 606)" opacity="0">
+                    <ellipse cx="0" cy="68" rx="122" ry="16" fill="rgba(10,5,15,0.76)" />
+                    <image href="./assets/sprite-bush.png" x="-132" y="-92" width="264" height="164" style="image-rendering: pixelated;" />
+                  </g>
+
+                  <g id="s1-pumpkin" transform="translate(540, 340)" opacity="0">
+                    <image href="./assets/sprite-pumpkin.png" x="-78" y="-88" width="156" height="178" style="image-rendering: pixelated;" />
+                  </g>
+
+                  <g id="s1-slash" transform="translate(1010, 495)" opacity="0">
+                    <path d="M -68,-62 L 68,56 M -52,58 L 62,-50" stroke="#FFFA00" stroke-width="12" stroke-linecap="square" />
+                    <path d="M -68,-62 L 68,56 M -52,58 L 62,-50" stroke="#FF3B30" stroke-width="5" stroke-linecap="square" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 02 — 2a. ĐỊNH NGHĨA (STEP-BY-STEP: MOVEMENT -> WAIT -> ATTACK -> WAIT -> JUMP)
+           ================================================================ -->
+      <section id="slide-concept" data-scene="concept">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>02A &nbsp;|&nbsp; DESIGN PATTERN CONCEPT</div>
+              <h2 class="slide-title">2a. Định nghĩa</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn ef-btn--ghost js-c-ev" data-ev="Movement" type="button">MOVEMENT</button>
+              <button class="ef-btn ef-btn--ghost js-c-ev" data-ev="Attack" type="button">ATTACK</button>
+              <button class="ef-btn ef-btn--ghost js-c-ev" data-ev="Jump" type="button">JUMP</button>
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">02 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-concept" viewBox="0 0 1500 680">
+                <!-- LAYER 1: Corner brackets -->
+                <g data-layer="1-bg">
+                  <path d="M 32,32 L 32,92 M 32,32 L 92,32" stroke="#767670" stroke-width="2" fill="none" />
+                  <path d="M 1468,648 L 1468,588 M 1468,648 L 1408,648" stroke="#767670" stroke-width="2" fill="none" />
+                </g>
+
+                <!-- LAYER 2: Orthogonal Branching Shafts + Separate Arrowheads (Heads reveal AFTER shaft arrives!) -->
+                <g data-layer="2-paths">
+                  <path id="c-trunk" class="uml-arrow" d="M 435,340 L 735,340" />
+                  <path id="c-br-1" class="uml-arrow" d="M 735,340 L 735,130 L 986,130" />
+                  <path id="c-br-2" class="uml-arrow" d="M 735,340 L 986,340" />
+                  <path id="c-br-3" class="uml-arrow" d="M 735,340 L 735,550 L 986,550" />
+
+                  <polygon id="c-head-1" class="uml-head-solid" points="982,120 1000,130 982,140" opacity="0" />
+                  <polygon id="c-head-2" class="uml-head-solid" points="982,330 1000,340 982,350" opacity="0" />
+                  <polygon id="c-head-3" class="uml-head-solid" points="982,540 1000,550 982,560" opacity="0" />
+
+                  <!-- Motion Guide Paths (Deep inside Subject x=300 -> Fork x=735 -> Deep inside Observers x=1130!) -->
+                  <path id="c-guide-trunk" d="M 300,340 L 735,340" fill="none" stroke="none" />
+                  <path id="c-guide-1" d="M 735,340 L 735,130 L 1125,130" fill="none" stroke="none" />
+                  <path id="c-guide-2" d="M 735,340 L 1125,340" fill="none" stroke="none" />
+                  <path id="c-guide-3" d="M 735,340 L 735,550 L 1125,550" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 3: Moving Event Pills (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                <g data-layer="3-packets">
+                  <g id="c-pill-trunk" opacity="0">
+                    <polygon class="event-pill-bg" points="-82,-28 82,-28 82,16 70,28 -82,28" />
+                    <text class="event-pill-label" x="0" y="-8" text-anchor="middle">EVENT</text>
+                    <text id="c-pill-trunk-txt" class="event-pill-name" x="0" y="15" text-anchor="middle">Movement</text>
+                  </g>
+                  <g id="c-pill-1" opacity="0">
+                    <polygon class="event-pill-bg" points="-82,-28 82,-28 82,16 70,28 -82,28" />
+                    <text class="event-pill-label" x="0" y="-8" text-anchor="middle">EVENT</text>
+                    <text id="c-pill-1-txt" class="event-pill-name" x="0" y="15" text-anchor="middle">Movement</text>
+                  </g>
+                  <g id="c-pill-2" opacity="0">
+                    <polygon class="event-pill-bg" points="-82,-28 82,-28 82,16 70,28 -82,28" />
+                    <text class="event-pill-label" x="0" y="-8" text-anchor="middle">EVENT</text>
+                    <text id="c-pill-2-txt" class="event-pill-name" x="0" y="15" text-anchor="middle">Movement</text>
+                  </g>
+                  <g id="c-pill-3" opacity="0">
+                    <polygon class="event-pill-bg" points="-82,-28 82,-28 82,16 70,28 -82,28" />
+                    <text class="event-pill-label" x="0" y="-8" text-anchor="middle">EVENT</text>
+                    <text id="c-pill-3-txt" class="event-pill-name" x="0" y="15" text-anchor="middle">Attack</text>
+                  </g>
+                </g>
+
+                <!-- LAYER 4: Opaque Subject & Observer Nodes (Clip pills emerging & sliding cleanly inside!) -->
+                <g data-layer="4-nodes">
+                  <g id="c-subject">
+                    <rect id="c-sub-rect" class="uml-box" x="135" y="255" width="300" height="170" />
+                    <rect x="135" y="255" width="300" height="12" fill="#141414" />
+                    <text class="uml-title" x="285" y="334" text-anchor="middle" font-size="40">Object</text>
+                    <text class="uml-sub" x="285" y="376" text-anchor="middle" font-size="22">(subject)</text>
+                  </g>
+
+                  <g id="c-obs-1">
+                    <rect id="c-obs1-rect" class="uml-box" x="1000" y="45" width="365" height="170" />
+                    <rect x="1000" y="45" width="12" height="170" fill="#141414" />
+                    <text class="uml-title" x="1188" y="102" text-anchor="middle" font-size="34">Object <tspan class="uml-sub" font-size="20">(observer)</tspan></text>
+                    <line x1="1032" y1="122" x2="1345" y2="122" stroke="#767670" stroke-width="2" />
+                    <text class="uml-sub" x="1036" y="154" font-size="16">Subscriptions:</text>
+                    <text class="uml-member" x="1036" y="186" font-size="19">Movement, Attack</text>
+                  </g>
+
+                  <g id="c-obs-2">
+                    <rect id="c-obs2-rect" class="uml-box" x="1000" y="255" width="365" height="170" />
+                    <rect x="1000" y="255" width="12" height="170" fill="#141414" />
+                    <text class="uml-title" x="1188" y="312" text-anchor="middle" font-size="34">Object <tspan class="uml-sub" font-size="20">(observer)</tspan></text>
+                    <line x1="1032" y1="332" x2="1345" y2="332" stroke="#767670" stroke-width="2" />
+                    <text class="uml-sub" x="1036" y="364" font-size="16">Subscriptions:</text>
+                    <text class="uml-member" x="1036" y="396" font-size="19">Movement, Attack</text>
+                  </g>
+
+                  <g id="c-obs-3">
+                    <rect id="c-obs3-rect" class="uml-box" x="1000" y="465" width="365" height="170" />
+                    <rect x="1000" y="465" width="12" height="170" fill="#141414" />
+                    <text class="uml-title" x="1188" y="522" text-anchor="middle" font-size="34">Object <tspan class="uml-sub" font-size="20">(observer)</tspan></text>
+                    <line x1="1032" y1="542" x2="1345" y2="542" stroke="#767670" stroke-width="2" />
+                    <text class="uml-sub" x="1036" y="574" font-size="16">Subscriptions:</text>
+                    <text class="uml-member" x="1036" y="606" font-size="19">Attack, Jump</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Presenter-paced Fragment Triggers: Step 0 = Movement, Step 1 = Attack, Step 2 = Jump -->
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 03 — 2b. CẤU TRÚC MẪU THIẾT KẾ (STANDARDIZED LAYERS + SHAFT-BEFORE-HEAD ARROWS)
+           ================================================================ -->
+      <section id="slide-structure" data-scene="structure">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>02B &nbsp;|&nbsp; FORMAL DEFINITION</div>
+              <h2 class="slide-title">2b. Cấu trúc mẫu thiết kế</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">02 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-structure" viewBox="0 0 1500 660">
+                <!-- LAYER 1: Dashed Placeholder Silhouettes -->
+                <g data-layer="1-bg">
+                  <rect id="f-ph-sub" class="uml-box-dashed" x="75" y="48" width="510" height="218" />
+                  <rect id="f-ph-obs" class="uml-box-dashed" x="935" y="48" width="490" height="130" />
+                  <rect id="f-ph-c1" class="uml-box-dashed" x="850" y="250" width="525" height="150" />
+                  <rect id="f-ph-c2" class="uml-box-dashed" x="940" y="460" width="490" height="150" />
+                </g>
+
+                <!-- LAYER 2: Inheritance Arrows (Shaft + Separate Hollow Head) & Dotted Event Routes -->
+                <g data-layer="2-paths">
+                  <path id="f-inh-1" class="uml-arrow" d="M 1030,250 L 1030,196" opacity="0" />
+                  <polygon id="f-inh-h1" class="uml-head-inherit" points="1018,198 1030,178 1042,198" opacity="0" />
+
+                  <path id="f-inh-2" class="uml-arrow" d="M 1400,460 L 1400,196" opacity="0" />
+                  <polygon id="f-inh-h2" class="uml-head-inherit" points="1388,198 1400,178 1412,198" opacity="0" />
+
+                  <path id="f-ev-in" class="uml-dash-path" d="M 330,645 L 330,544" opacity="0" />
+                  <polygon id="f-ev-in-h" class="uml-head-solid" points="322,548 330,532 338,548" opacity="0" />
+
+                  <path id="f-ev-out1" class="uml-dash-path" d="M 635,375 L 836,375" opacity="0" />
+                  <polygon id="f-ev-out1-h" class="uml-head-solid" points="832,367 848,375 832,383" opacity="0" />
+
+                  <path id="f-ev-out2" class="uml-dash-path" d="M 635,485 L 765,485 L 765,580 L 926,580" opacity="0" />
+                  <polygon id="f-ev-out2-h" class="uml-head-solid" points="922,572 938,580 922,588" opacity="0" />
+
+                  <!-- Motion Guide Paths (Start INSIDE Source -> End INSIDE Target!) -->
+                  <path id="f-guide-in" d="M 330,690 L 330,490" fill="none" stroke="none" />
+                  <path id="f-guide-o1" d="M 560,375 L 935,375" fill="none" stroke="none" />
+                  <path id="f-guide-o2" d="M 560,485 L 765,485 L 765,580 L 1025,580" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 3: Moving Event2 Pills (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                <g data-layer="3-packets">
+                  <g id="f-pill-in" opacity="0">
+                    <polygon class="event-pill-bg" points="-66,-24 66,-24 66,14 56,24 -66,24" />
+                    <text class="event-pill-label" x="0" y="-6" text-anchor="middle">EVENT</text>
+                    <text class="event-pill-name" x="0" y="14" text-anchor="middle">Event2</text>
+                  </g>
+                  <g id="f-pill-o1" opacity="0">
+                    <polygon class="event-pill-bg" points="-66,-24 66,-24 66,14 56,24 -66,24" />
+                    <text class="event-pill-label" x="0" y="-6" text-anchor="middle">EVENT</text>
+                    <text class="event-pill-name" x="0" y="14" text-anchor="middle">Event2</text>
+                  </g>
+                  <g id="f-pill-o2" opacity="0">
+                    <polygon class="event-pill-bg" points="-66,-24 66,-24 66,14 56,24 -66,24" />
+                    <text class="event-pill-label" x="0" y="-6" text-anchor="middle">EVENT</text>
+                    <text class="event-pill-name" x="0" y="14" text-anchor="middle">Event2</text>
+                  </g>
+                </g>
+
+                <!-- LAYER 4: Opaque UML & Code Callout Nodes -->
+                <g data-layer="4-nodes">
+                  <g id="f-actor-sub" opacity="0">
+                    <rect id="f-sub-box" class="uml-box" x="75" y="48" width="510" height="218" />
+                    <rect class="uml-stereotype-bg" x="98" y="37" width="76" height="22" />
+                    <text class="uml-stereotype" x="106" y="53">CLASS</text>
+                    <text class="uml-title" x="105" y="96">Subject / Publisher</text>
+                    <text class="uml-member-muted" x="105" y="134">observersByEvent: Map&lt;string, Observer[]&gt;</text>
+                    <line x1="95" y1="152" x2="565" y2="152" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="105" y="184">attach(o: Observer, event: string): void</text>
+                    <text class="uml-member" x="105" y="212">detach(o: Observer, event: string): void</text>
+                    <text class="uml-member" x="105" y="242" fill="#0B57D0">notify(event: string)  •••••••</text>
+                  </g>
+
+                  <g id="f-callout" opacity="0">
+                    <rect class="uml-code-box" x="130" y="292" width="505" height="240" />
+                    <rect x="130" y="292" width="505" height="8" fill="#0B57D0" />
+                    <text class="uml-code-line" x="154" y="332"><tspan class="uml-fn">notify</tspan>(event: string): void {</text>
+                    <text class="uml-code-line" x="174" y="366"><tspan class="uml-kw">const</tspan> list = observersByEvent.get(event);</text>
+                    <text class="uml-code-line" x="174" y="398"><tspan class="uml-kw">if</tspan> (!list) <tspan class="uml-kw">return</tspan>;</text>
+                    <rect id="f-code-hl" x="148" y="416" width="468" height="72" fill="#FFFA00" opacity="0" />
+                    <text class="uml-code-line" x="174" y="444"><tspan class="uml-kw">for</tspan> (<tspan class="uml-kw">const</tspan> obs <tspan class="uml-kw">of</tspan> list) {</text>
+                    <text class="uml-code-line" x="196" y="476">obs.<tspan class="uml-fn">update</tspan>(event);</text>
+                    <text class="uml-code-line" x="174" y="508">}</text>
+                  </g>
+
+                  <g id="f-actor-obs" opacity="0">
+                    <rect id="f-obs-box" class="uml-box" x="935" y="48" width="490" height="130" />
+                    <rect class="uml-stereotype-bg" x="958" y="37" width="118" height="22" />
+                    <text class="uml-stereotype" x="966" y="53">INTERFACE</text>
+                    <text class="uml-title" x="1180" y="100" text-anchor="middle">Observer / Subscriber</text>
+                    <line x1="955" y1="120" x2="1405" y2="120" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="1180" y="152" text-anchor="middle">update(event: string): void</text>
+                  </g>
+
+                  <g id="f-actor-c1" opacity="0">
+                    <rect id="f-c1-box" class="uml-box" x="850" y="250" width="525" height="150" />
+                    <rect class="uml-stereotype-bg" x="872" y="239" width="76" height="22" />
+                    <text class="uml-stereotype" x="880" y="255">CLASS</text>
+                    <text class="uml-title" x="876" y="296">ConcreteObserver1</text>
+                    <text class="uml-member" x="876" y="330">update(event: string)</text>
+                    <text class="uml-member-muted" x="876" y="358">subject.attach(this, <tspan class="uml-str">"Event1"</tspan>);</text>
+                    <rect id="f-c1-hl" x="868" y="366" width="488" height="26" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member-muted" x="876" y="384">subject.attach(this, <tspan class="uml-str">"Event2"</tspan>);</text>
+                  </g>
+
+                  <g id="f-actor-c2" opacity="0">
+                    <rect id="f-c2-box" class="uml-box" x="940" y="460" width="490" height="150" />
+                    <rect class="uml-stereotype-bg" x="962" y="449" width="76" height="22" />
+                    <text class="uml-stereotype" x="970" y="465">CLASS</text>
+                    <text class="uml-title" x="966" y="506">ConcreteObserver2</text>
+                    <text class="uml-member" x="966" y="542">update(event: string)</text>
+                    <rect id="f-c2-hl" x="958" y="562" width="454" height="28" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member-muted" x="966" y="582">subject.attach(this, <tspan class="uml-str">"Event2"</tspan>);</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 04 — 3a. TRIỂN KHAI LÝ THUYẾT (1/3)
+           ================================================================ -->
+      <section id="slide-java-interfaces" data-scene="java1">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A.1 &nbsp;|&nbsp; JAVA INTERFACES</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết (1/3)</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body" style="gap:18px;">
+            <div class="code-grid-3">
+              <article id="j1-card-sub" class="code-card is-focus">
+                <div class="code-card-head"><span>SUBJECT</span><span class="code-card-file">Subject.java</span></div>
+                <pre class="code-block"><span class="code-line"><span class="tok-kw">public interface</span> <span class="tok-type">Subject</span> {</span>
+<span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">attach</span>(<span class="tok-type">Observer</span> o);</span>
+<span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">detach</span>(<span class="tok-type">Observer</span> o);</span>
+<span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">notifyUpdate</span>(<span class="tok-type">Message</span> m);</span>
+<span class="code-line">}</span></pre>
+              </article>
+
+              <article id="j1-card-obs" class="code-card">
+                <div class="code-card-head"><span>OBSERVER</span><span class="code-card-file">Observer.java</span></div>
+                <pre class="code-block"><span class="code-line"><span class="tok-kw">public interface</span> <span class="tok-type">Observer</span> {</span>
+<span class="code-line" data-j1="2">  <span class="tok-kw">void</span> <span class="tok-fn">update</span>(<span class="tok-type">Message</span> m);</span>
+<span class="code-line">}</span></pre>
+              </article>
+
+              <article id="j1-card-msg" class="code-card">
+                <div class="code-card-head"><span>MESSAGE</span><span class="code-card-file">Message.java</span></div>
+                <pre class="code-block"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">Message</span> {</span>
+<span class="code-line">  <span class="tok-kw">private</span> <span class="tok-type">String</span> messageContent;</span>
+<span class="code-line"></span>
+<span class="code-line" data-j1="3">  <span class="tok-kw">public</span> <span class="tok-fn">Message</span>(<span class="tok-type">String</span> m) {</span>
+<span class="code-line" data-j1="3">    <span class="tok-kw">this</span>.messageContent = m;</span>
+<span class="code-line" data-j1="3">  }</span>
+<span class="code-line" data-j1="3">  <span class="tok-kw">public</span> <span class="tok-type">String</span> <span class="tok-fn">getMessageContent</span>() {</span>
+<span class="code-line" data-j1="3">    <span class="tok-kw">return</span> messageContent;</span>
+<span class="code-line" data-j1="3">  }</span>
+<span class="code-line">}</span></pre>
+              </article>
+            </div>
+
+            <div class="ef-panel" style="height:122px; flex-shrink:0;">
+              <svg viewBox="0 0 1500 116" width="100%" height="100%">
+                <g data-layer="2-paths">
+                  <path d="M 380,58 L 592,58" stroke="#141414" stroke-width="3" />
+                  <polygon class="uml-head-solid" points="588,50 604,58 588,66" />
+                  <text x="488" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414">notifyUpdate(m)</text>
+                  <path d="M 895,58 L 1106,58" stroke="#141414" stroke-width="3" stroke-dasharray="8 6" />
+                  <polygon class="uml-head-solid" points="1102,50 1118,58 1102,66" />
+                  <text x="1002" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414">update(m)</text>
+                </g>
+                <g data-layer="4-nodes">
+                  <rect x="110" y="26" width="270" height="64" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                  <text x="245" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">«interface» Subject</text>
+                  <rect x="605" y="26" width="290" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                  <text x="750" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">«interface» Observer</text>
+                  <rect x="1120" y="26" width="270" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                  <text x="1255" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">class Message</text>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 05 — 3a. TRIỂN KHAI LÝ THUYẾT (2/3)
+           ================================================================ -->
+      <section id="slide-java-concrete" data-scene="java2">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A.2 &nbsp;|&nbsp; CONCRETE CLASSES</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết (2/3)</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="code-grid-2">
+              <article id="j2-card-sub" class="code-card is-focus">
+                <div class="code-card-head"><span>CONCRETE SUBJECT</span><span class="code-card-file">ConcreteSubject.java</span></div>
+                <pre class="code-block" style="font-size:19px; line-height:1.48;"><span class="code-line"><span class="tok-kw">import</span> java.util.ArrayList; <span class="tok-kw">import</span> java.util.List;</span>
+<span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteSubject</span> <span class="tok-kw">implements</span> <span class="tok-type">Subject</span> {</span>
+<span class="code-line" data-j2="1">  <span class="tok-kw">private</span> <span class="tok-type">List&lt;Observer&gt;</span> observers = <span class="tok-kw">new</span> <span class="tok-type">ArrayList&lt;&gt;</span>();</span>
+<span class="code-line"></span>
+<span class="code-line" data-j2="1">  <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">attach</span>(<span class="tok-type">Observer</span> o) {</span>
+<span class="code-line" data-j2="1">    observers.add(o);</span>
+<span class="code-line" data-j2="1">  }</span>
+<span class="code-line" data-j2="1">  <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">detach</span>(<span class="tok-type">Observer</span> o) {</span>
+<span class="code-line" data-j2="1">    observers.remove(o);</span>
+<span class="code-line" data-j2="1">  }</span>
+<span class="code-line" data-j2="2">  <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">notifyUpdate</span>(<span class="tok-type">Message</span> m) {</span>
+<span class="code-line" data-j2="2">    <span class="tok-kw">for</span> (<span class="tok-type">Observer</span> o : observers) {</span>
+<span class="code-line" data-j2="2">      o.<span class="tok-fn">update</span>(m);</span>
+<span class="code-line" data-j2="2">    }</span>
+<span class="code-line" data-j2="2">  }</span>
+<span class="code-line">}</span></pre>
+              </article>
+
+              <article id="j2-card-obs" class="code-card">
+                <div class="code-card-head"><span>CONCRETE OBSERVER</span><span class="code-card-file">ConcreteObserver.java</span></div>
+                <pre class="code-block" style="font-size:20px; line-height:1.58;"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteObserver</span> <span class="tok-kw">implements</span> <span class="tok-type">Observer</span> {</span>
+<span class="code-line">  <span class="tok-kw">private</span> <span class="tok-type">String</span> name;</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="tok-kw">public</span> <span class="tok-fn">ConcreteObserver</span>(<span class="tok-type">String</span> name) {</span>
+<span class="code-line">    <span class="tok-kw">this</span>.name = name;</span>
+<span class="code-line">  }</span>
+<span class="code-line"></span>
+<span class="code-line" data-j2="2">  <span class="tok-ann">@Override</span></span>
+<span class="code-line" data-j2="2">  <span class="tok-kw">public void</span> <span class="tok-fn">update</span>(<span class="tok-type">Message</span> m) {</span>
+<span class="code-line" data-j2="2">    System.out.println(name +</span>
+<span class="code-line" data-j2="2">      <span class="tok-str">" received message: "</span> + m.getMessageContent());</span>
+<span class="code-line" data-j2="2">  }</span>
+<span class="code-line">}</span></pre>
+              </article>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 06 — 3a. TRIỂN KHAI LÝ THUYẾT (3/3): STANDARDIZED LAYERS + SHAFT-BEFORE-HEAD
+           ================================================================ -->
+      <section id="slide-java-demo" data-scene="java3">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A.3 &nbsp;|&nbsp; EXECUTION TRACE</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết (3/3)</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="code-grid-2">
+              <article class="code-card">
+                <div class="code-card-head"><span>CLIENT DRIVER</span><span class="code-card-file">ObserverPatternDemo.java</span></div>
+                <pre class="code-block" style="font-size:19.5px; line-height:1.58;"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">ObserverPatternDemo</span> {</span>
+<span class="code-line">  <span class="tok-kw">public static void</span> <span class="tok-fn">main</span>(<span class="tok-type">String</span>[] args) {</span>
+<span class="code-line" data-j3="0">    <span class="tok-type">ConcreteSubject</span> subject = <span class="tok-kw">new</span> <span class="tok-type">ConcreteSubject</span>();</span>
+<span class="code-line"></span>
+<span class="code-line" data-j3="1">    <span class="tok-type">Observer</span> observer1 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteObserver</span>(<span class="tok-str">"Observer 1"</span>);</span>
+<span class="code-line" data-j3="1">    <span class="tok-type">Observer</span> observer2 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteObserver</span>(<span class="tok-str">"Observer 2"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line" data-j3="2">    subject.<span class="tok-fn">attach</span>(observer1);</span>
+<span class="code-line" data-j3="2">    subject.<span class="tok-fn">attach</span>(observer2);</span>
+<span class="code-line"></span>
+<span class="code-line" data-j3="3">    subject.<span class="tok-fn">notifyUpdate</span>(<span class="tok-kw">new</span> <span class="tok-type">Message</span>(<span class="tok-str">"First Message"</span>));</span>
+<span class="code-line">  }</span>
+<span class="code-line">}</span></pre>
+              </article>
+
+              <div style="display:flex; flex-direction:column; gap:16px; min-height:0;">
+                <div class="ef-panel" style="flex:1; min-height:0;">
+                  <svg id="svg-demo-trace" viewBox="0 0 700 440" width="100%" height="100%">
+                    <!-- LAYER 2: Attach Links & Separate Heads + Inner-to-Inner Motion Guides -->
+                    <g data-layer="2-paths">
+                      <path id="j3-link-1" d="M 260,222 L 350,222 L 350,124 L 424,124" fill="none" stroke="#141414" stroke-width="3" opacity="0" />
+                      <polygon id="j3-head-1" class="uml-head-solid" points="420,116 436,124 420,132" opacity="0" />
+
+                      <path id="j3-link-2" d="M 260,274 L 350,274 L 350,312 L 424,312" fill="none" stroke="#141414" stroke-width="3" opacity="0" />
+                      <polygon id="j3-head-2" class="uml-head-solid" points="420,304 436,312 420,320" opacity="0" />
+
+                      <!-- Guides go from INSIDE subject (x=190) to INSIDE observers (x=510) -->
+                      <path id="j3-guide-1" d="M 190,222 L 350,222 L 350,124 L 515,124" fill="none" stroke="none" />
+                      <path id="j3-guide-2" d="M 190,274 L 350,274 L 350,312 L 515,312" fill="none" stroke="none" />
+                    </g>
+
+                    <!-- LAYER 3: Moving MSG Packets (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                    <g data-layer="3-packets">
+                      <g id="j3-msg-1" opacity="0">
+                        <rect x="-46" y="-17" width="92" height="34" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                        <text x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414">MSG</text>
+                      </g>
+                      <g id="j3-msg-2" opacity="0">
+                        <rect x="-46" y="-17" width="92" height="34" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                        <text x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414">MSG</text>
+                      </g>
+                    </g>
+
+                    <!-- LAYER 4: Opaque Subject & Observer Nodes -->
+                    <g data-layer="4-nodes">
+                      <g id="j3-sub">
+                        <rect class="uml-box" x="30" y="120" width="230" height="196" />
+                        <rect x="30" y="120" width="230" height="36" fill="#141414" />
+                        <text x="145" y="144" text-anchor="middle" font-family="Saira, sans-serif" font-size="18" font-weight="800" fill="#FFFA00">subject : ConcreteSubject</text>
+                        <text x="46" y="186" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#3A3A3A">observers[]:</text>
+                        <rect id="j3-slot-1" x="46" y="202" width="198" height="40" fill="#F5F5F0" stroke="#767670" stroke-width="2" stroke-dasharray="6 4" />
+                        <text id="j3-slot-1-t" x="145" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414" opacity="0">→ observer1</text>
+                        <rect id="j3-slot-2" x="46" y="254" width="198" height="40" fill="#F5F5F0" stroke="#767670" stroke-width="2" stroke-dasharray="6 4" />
+                        <text id="j3-slot-2-t" x="145" y="280" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414" opacity="0">→ observer2</text>
+                      </g>
+
+                      <g id="j3-o1" opacity="0">
+                        <rect id="j3-o1-rect" class="uml-box" x="438" y="66" width="235" height="116" />
+                        <rect x="438" y="66" width="235" height="32" fill="#141414" />
+                        <text x="555" y="88" text-anchor="middle" font-family="Saira, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">observer1</text>
+                        <text x="454" y="128" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414">name: "Observer 1"</text>
+                        <text x="454" y="158" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="#0B57D0">update(Message m)</text>
+                      </g>
+
+                      <g id="j3-o2" opacity="0">
+                        <rect id="j3-o2-rect" class="uml-box" x="438" y="256" width="235" height="116" />
+                        <rect x="438" y="256" width="235" height="32" fill="#141414" />
+                        <text x="555" y="278" text-anchor="middle" font-family="Saira, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">observer2</text>
+                        <text x="454" y="318" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414">name: "Observer 2"</text>
+                        <text x="454" y="348" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="#0B57D0">update(Message m)</text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="console-box">
+                  <div class="console-box-head">// STDOUT</div>
+                  <div id="j3-out-1" class="console-out-line">&gt; Observer 1 received message: First Message</div>
+                  <div id="j3-out-2" class="console-out-line">&gt; Observer 2 received message: First Message</div>
+                </div>
+              </div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 07 — 3b. ÁP DỤNG THỰC TIỄN (FIXED LAYER ORDER: DOTS UNDER BOXES!)
+           ================================================================ -->
+      <section id="slide-realworld" data-scene="realworld">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03B &nbsp;|&nbsp; REAL-WORLD APPLICATIONS</div>
+              <h2 class="slide-title">3b. Áp dụng Thực tiễn trong Phần mềm</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="apps-grid">
+              <!-- Card 1: GUI & Frontend -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 01 &nbsp; GUI &amp; FRONTEND</div>
+                  <h3 class="app-card-title">Xử lý sự kiện giao diện</h3>
+                  <p class="app-card-desc">
+                    Nút bấm, ô nhập liệu (<strong>Subject</strong>) thông báo cho các hàm lắng nghe (<strong>Observer</strong>)
+                    như <code>addEventListener</code> (JS) hay <code>OnClickListener</code> (Android).
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p1" d="M 49,80 L 164,46" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p2" d="M 49,80 L 164,114" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p1" r="6" fill="#141414" />
+                      <circle class="rw-dot" data-path="rw-p2" r="6" fill="#141414" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="16" y="56" width="66" height="48" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                      <text x="49" y="86" text-anchor="middle" font-family="Saira, sans-serif" font-size="16" font-weight="800" fill="#141414">CLICK</text>
+                      <rect x="132" y="28" width="64" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="164" y="51" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141414">onClick</text>
+                      <rect x="132" y="96" width="64" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="164" y="119" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#141414">Logger</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 2: Social Media -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 02 &nbsp; YOUTUBE / FACEBOOK</div>
+                  <h3 class="app-card-title">Mạng xã hội &amp; Thông báo</h3>
+                  <p class="app-card-desc">
+                    Kênh hoặc tài khoản là <strong>Subject</strong>; mọi người đăng ký (<strong>Subscribers</strong>)
+                    tự động nhận thông báo ngay khi có video hoặc bài đăng mới.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p3" d="M 47,80 L 168,36" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p4" d="M 47,80 L 168,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p5" d="M 47,80 L 168,124" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p3" r="6" fill="#FFFA00" stroke="#141414" stroke-width="2" />
+                      <circle class="rw-dot" data-path="rw-p4" r="6" fill="#FFFA00" stroke="#141414" stroke-width="2" />
+                      <circle class="rw-dot" data-path="rw-p5" r="6" fill="#FFFA00" stroke="#141414" stroke-width="2" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="14" y="54" width="66" height="52" fill="#B3261E" stroke="#141414" stroke-width="3" />
+                      <polygon points="40,68 60,80 40,92" fill="#FFFFFF" />
+                      <rect x="140" y="22" width="56" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="168" y="41" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">SUB 1</text>
+                      <rect x="140" y="66" width="56" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="168" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">SUB 2</text>
+                      <rect x="140" y="110" width="56" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="168" y="129" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">SUB 3</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 3: E-Commerce -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 03 &nbsp; E-COMMERCE</div>
+                  <h3 class="app-card-title">Thương mại điện tử</h3>
+                  <p class="app-card-desc">
+                    Khi trạng thái đơn hàng thay đổi (mới đặt, đang giao, hoàn tất), hệ thống thông báo đồng thời tới
+                    <strong>Quản lý kho, Vận chuyển, Kế toán &amp; Email</strong> khách hàng.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p6" d="M 45,80 L 165,34" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p7" d="M 45,80 L 165,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p8" d="M 45,80 L 165,126" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p6" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p7" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p8" r="6" fill="#0B57D0" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="12" y="54" width="66" height="52" fill="#141414" stroke="#141414" stroke-width="3" />
+                      <text x="45" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#FFFA00">ORDER</text>
+                      <rect x="132" y="20" width="66" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="165" y="39" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">KHO</text>
+                      <rect x="132" y="66" width="66" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="165" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">SHIP</text>
+                      <rect x="132" y="112" width="66" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="165" y="131" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">EMAIL</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 4: Real-Time Data -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 04 &nbsp; STOCKS &amp; WEATHER</div>
+                  <h3 class="app-card-title">Dữ liệu thời gian thực</h3>
+                  <p class="app-card-desc">
+                    Khi giá cổ phiếu hoặc dữ liệu cảm biến thay đổi, <strong>biểu đồ, bảng giá và hệ thống cảnh báo</strong>
+                    đồng loạt cập nhật tức thời.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p9" d="M 45,80 L 165,44" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p10" d="M 45,80 L 165,116" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p9" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p10" r="6" fill="#0B6E4F" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="12" y="54" width="66" height="52" fill="#0B6E4F" stroke="#141414" stroke-width="3" />
+                      <polyline points="22,92 36,74 48,84 66,64" fill="none" stroke="#FFFA00" stroke-width="3.5" />
+                      <rect x="132" y="26" width="66" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="165" y="49" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">CHART</text>
+                      <rect x="132" y="98" width="66" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="165" y="121" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#141414">ALERT</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 08 — 3c. VÍ DỤ CỤ THỂ (STANDARDIZED LAYERS + SHAFT-BEFORE-HEAD)
+           ================================================================ -->
+      <section id="slide-solution" data-scene="solution">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03C &nbsp;|&nbsp; PROBLEM SOLUTION</div>
+              <h2 class="slide-title">3c. Ví dụ cụ thể: GameEventManager</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-solution" viewBox="0 0 1500 660">
+                <!-- LAYER 2: Shafts + Separate Arrowheads + Inner-to-Inner Motion Guides -->
+                <g data-layer="2-paths">
+                  <path id="sol-inh-1" class="uml-arrow" d="M 1020,250 L 1020,196" opacity="0" />
+                  <polygon id="sol-inh-h1" class="uml-head-inherit" points="1008,198 1020,178 1032,198" opacity="0" />
+
+                  <path id="sol-inh-2" class="uml-arrow" d="M 1405,460 L 1405,196" opacity="0" />
+                  <polygon id="sol-inh-h2" class="uml-head-inherit" points="1393,198 1405,178 1417,198" opacity="0" />
+
+                  <path id="sol-ev-in" class="uml-dash-path" d="M 335,644 L 335,544" opacity="0" />
+                  <polygon id="sol-ev-in-h" class="uml-head-solid" points="327,548 335,532 343,548" opacity="0" />
+
+                  <path id="sol-ev-slow" class="uml-dash-path" d="M 640,360 L 822,360" opacity="0" />
+                  <polygon id="sol-ev-slow-h" class="uml-head-solid" points="818,352 834,360 818,368" opacity="0" />
+
+                  <path id="sol-ev-rage" class="uml-dash-path" d="M 640,475 L 755,475 L 755,580 L 902,580" opacity="0" />
+                  <polygon id="sol-ev-rage-h" class="uml-head-solid" points="898,572 914,580 898,588" opacity="0" />
+
+                  <!-- Motion Guide Paths (Start INSIDE Source -> End INSIDE Target!) -->
+                  <path id="sol-guide-in" d="M 335,692 L 335,492" fill="none" stroke="none" />
+                  <path id="sol-guide-slow" d="M 555,360 L 935,360" fill="none" stroke="none" />
+                  <path id="sol-guide-rage" d="M 555,475 L 755,475 L 755,580 L 1015,580" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 3: Moving Event Pills (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                <g data-layer="3-packets">
+                  <g id="sol-pill-in" opacity="0">
+                    <polygon class="event-pill-bg" points="-88,-24 88,-24 88,14 78,24 -88,24" />
+                    <text class="event-pill-label" x="0" y="-6" text-anchor="middle">EVENT</text>
+                    <text id="sol-pill-in-txt" class="event-pill-name" x="0" y="14" text-anchor="middle">Movement</text>
+                  </g>
+                  <g id="sol-pill-o1" opacity="0">
+                    <polygon class="event-pill-bg" points="-88,-24 88,-24 88,14 78,24 -88,24" />
+                    <text class="event-pill-label" x="0" y="-6" text-anchor="middle">EVENT</text>
+                    <text id="sol-pill-o1-txt" class="event-pill-name" x="0" y="14" text-anchor="middle">Movement</text>
+                  </g>
+                  <g id="sol-pill-o2" opacity="0">
+                    <polygon class="event-pill-bg" points="-88,-24 88,-24 88,14 78,24 -88,24" />
+                    <text class="event-pill-label" x="0" y="-6" text-anchor="middle">EVENT</text>
+                    <text id="sol-pill-o2-txt" class="event-pill-name" x="0" y="14" text-anchor="middle">HealthChange</text>
+                  </g>
+                </g>
+
+                <!-- LAYER 4: Opaque UML & Code Callout Boxes -->
+                <g data-layer="4-nodes">
+                  <g id="sol-gem">
+                    <rect id="sol-gem-rect" class="uml-box" x="65" y="45" width="585" height="218" />
+                    <rect class="uml-stereotype-bg" x="88" y="34" width="76" height="22" />
+                    <text class="uml-stereotype" x="96" y="50">CLASS</text>
+                    <text class="uml-title" x="95" y="92">GameEventManager</text>
+                    <text class="uml-member-muted" x="95" y="128" style="font-size:15.5px;">subscribersByEvent: Map&lt;string, PassiveSkill[]&gt;</text>
+                    <line x1="85" y1="146" x2="630" y2="146" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="95" y="176" style="font-size:15.5px;">subscribe(skill: PassiveSkill, event: string): void</text>
+                    <text class="uml-member" x="95" y="204" style="font-size:15.5px;">unsubscribe(skill: PassiveSkill, event: string): void</text>
+                    <text class="uml-member" x="95" y="234" fill="#0B57D0" style="font-size:16px;">notifySubscribers(event: string)  •••••••</text>
+                  </g>
+
+                  <g id="sol-callout" opacity="0">
+                    <rect class="uml-code-box" x="120" y="288" width="520" height="242" />
+                    <rect x="120" y="288" width="520" height="8" fill="#0B57D0" />
+                    <text class="uml-code-line" x="142" y="328"><tspan class="uml-fn">notifySubscribers</tspan>(event: string): void {</text>
+                    <text class="uml-code-line" x="162" y="362"><tspan class="uml-kw">const</tspan> skills = subscribersByEvent.get(event);</text>
+                    <text class="uml-code-line" x="162" y="394"><tspan class="uml-kw">if</tspan> (skills === undefined) <tspan class="uml-kw">return</tspan>;</text>
+                    <rect id="sol-code-hl" x="138" y="412" width="484" height="74" fill="#FFFA00" opacity="0" />
+                    <text class="uml-code-line" x="162" y="440"><tspan class="uml-kw">for</tspan> (<tspan class="uml-kw">const</tspan> skill <tspan class="uml-kw">of</tspan> skills) {</text>
+                    <text class="uml-code-line" x="184" y="472">skill.<tspan class="uml-fn">update</tspan>(event);</text>
+                    <text class="uml-code-line" x="162" y="504">}</text>
+                  </g>
+
+                  <g id="sol-iface" opacity="0">
+                    <rect id="sol-iface-rect" class="uml-box" x="935" y="45" width="490" height="132" />
+                    <rect class="uml-stereotype-bg" x="958" y="34" width="118" height="22" />
+                    <text class="uml-stereotype" x="966" y="50">INTERFACE</text>
+                    <text class="uml-title" x="1180" y="96" text-anchor="middle">PassiveSkill</text>
+                    <line x1="955" y1="116" x2="1405" y2="116" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="1180" y="150" text-anchor="middle">update(event: string): void</text>
+                  </g>
+
+                  <g id="sol-slow" opacity="0">
+                    <rect id="sol-slow-rect" class="uml-box" x="835" y="250" width="540" height="154" />
+                    <rect class="uml-stereotype-bg" x="858" y="239" width="76" height="22" />
+                    <text class="uml-stereotype" x="866" y="255">CLASS</text>
+                    <text class="uml-title" x="862" y="296">Slowdown</text>
+                    <text class="uml-member" x="862" y="328">update(event: string)</text>
+                    <rect id="sol-slow-hl1" x="854" y="340" width="504" height="26" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member-muted" x="862" y="358">eventMgr.subscribe(this, <tspan class="uml-str">"Movement"</tspan>);</text>
+                    <rect id="sol-slow-hl2" x="854" y="368" width="504" height="26" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member-muted" x="862" y="386">eventMgr.subscribe(this, <tspan class="uml-str">"HealthChange"</tspan>);</text>
+                  </g>
+
+                  <g id="sol-rage" opacity="0">
+                    <rect id="sol-rage-rect" class="uml-box" x="915" y="460" width="520" height="150" />
+                    <rect class="uml-stereotype-bg" x="938" y="449" width="76" height="22" />
+                    <text class="uml-stereotype" x="946" y="465">CLASS</text>
+                    <text class="uml-title" x="942" y="506">Rage</text>
+                    <text class="uml-member" x="942" y="540">update(event: string)</text>
+                    <rect id="sol-rage-hl" x="934" y="560" width="484" height="28" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member-muted" x="942" y="580">eventMgr.subscribe(this, <tspan class="uml-str">"HealthChange"</tspan>);</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 09 — 4. ƯU VÀ NHƯỢC ĐIỂM (3-COLUMN STAGE + DOCK SYSTEM)
+           ================================================================ -->
+      <section id="slide-proscons" data-scene="proscons">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>04 &nbsp;|&nbsp; ADVANTAGES AND DISADVANTAGES</div>
+              <h2 class="slide-title">4. <span style="color:var(--ef-pro);">Ưu điểm</span> &amp; <span style="color:var(--ef-danger);">Nhược điểm</span></h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">04 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div id="pc-layout" class="proscons-layout">
+              <aside class="dock-col dock-col--pro">
+                <div class="dock-col-head"><span>[+] ƯU ĐIỂM</span><span id="pc-pro-cnt">0/3</span></div>
+                <div id="pc-slot-0" class="dock-slot" data-topic="0"><span class="dock-slot-empty">01 // CHỜ</span></div>
+                <div id="pc-slot-1" class="dock-slot" data-topic="1"><span class="dock-slot-empty">02 // CHỜ</span></div>
+                <div id="pc-slot-2" class="dock-slot" data-topic="2"><span class="dock-slot-empty">03 // CHỜ</span></div>
+              </aside>
+
+              <main id="pc-main-card" class="main-stage-card">
+                <div class="stage-card-header">
+                  <h3 id="pc-title" class="stage-card-title">Cập nhật động</h3>
+                  <span id="pc-en-badge" class="stage-card-en is-pro">[+] DYNAMIC UPDATES</span>
+                </div>
+                <div id="pc-svg-host" class="stage-svg-box"></div>
+              </main>
+
+              <aside class="dock-col dock-col--con">
+                <div class="dock-col-head"><span>[!] NHƯỢC ĐIỂM</span><span id="pc-con-cnt">0/3</span></div>
+                <div id="pc-slot-3" class="dock-slot" data-topic="3"><span class="dock-slot-empty">01 // CHỜ</span></div>
+                <div id="pc-slot-4" class="dock-slot" data-topic="4"><span class="dock-slot-empty">02 // CHỜ</span></div>
+                <div id="pc-slot-5" class="dock-slot" data-topic="5"><span class="dock-slot-empty">03 // CHỜ</span></div>
+              </aside>
+
+              <div id="pc-flyer" class="dock-flyer" aria-hidden="true"></div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+            <span class="fragment anim-trigger" data-step="5"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 10 — PURE THANK YOU CLOSING SLIDE (No.06)
+           ================================================================ -->
+      <section id="slide-thanks" data-scene="thanks">
+        <div class="slide-shell thanks-shell">
+          <div class="cover-top">
+            <div class="ef-eyebrow"><span class="slash">//</span>END OF PRESENTATION</div>
+            <div class="ef-tag ef-tag--signal">No.06 // OBSERVER</div>
+          </div>
+
+          <div class="thanks-center">
+            <svg class="cover-kinetic-svg" viewBox="0 0 1520 760" preserveAspectRatio="xMidYMid slice">
+              <circle class="th-ring" cx="760" cy="380" r="300" fill="none" stroke="#141414" stroke-width="2.5" stroke-dasharray="16 14" opacity="0.35" />
+              <circle class="th-ring-2" cx="760" cy="380" r="225" fill="none" stroke="#767670" stroke-width="2" opacity="0.35" />
+              <path class="th-draw" d="M 180,140 L 280,140 M 180,140 L 180,240" fill="none" stroke="#141414" stroke-width="3.5" />
+              <path class="th-draw" d="M 1340,620 L 1240,620 M 1340,620 L 1340,520" fill="none" stroke="#141414" stroke-width="3.5" />
+            </svg>
+
+            <h2 id="thanks-en" class="thanks-en" aria-label="THANK YOU">
+              <span class="th-char">T</span><span class="th-char">H</span><span class="th-char">A</span><span class="th-char">N</span><span class="th-char">K</span><span class="th-char">&nbsp;</span><span class="th-char">Y</span><span class="th-char">O</span><span class="th-char">U</span>
+            </h2>
+            <div class="thanks-vi th-fade">Cảm ơn đã lắng nghe!</div>
+            <div class="thanks-sub th-fade">// Q&amp;A &nbsp;|&nbsp; OBSERVER DESIGN PATTERN</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
