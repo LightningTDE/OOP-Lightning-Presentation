@@ -1,0 +1,155 @@
+name: Deploy Design Patterns Slides to GitHub Pages & Packages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "Observer/**"
+      - "Mediator/**"
+      - "Visitor/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  packages: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install & Build Observer presentation
+        working-directory: Observer
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install & Build Mediator presentation
+        working-directory: Mediator
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install & Build Visitor presentation
+        working-directory: Visitor
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble unified GitHub Pages site (_site)
+        run: |
+          mkdir -p _site/Observer _site/Mediator _site/Visitor
+          cp index.html _site/index.html
+          cp -r Observer/dist/. _site/Observer/
+          cp -r Mediator/dist/. _site/Mediator/
+          cp -r Visitor/dist/. _site/Visitor/
+          touch _site/.nojekyll
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Upload site bundle for GitHub Packages job
+        uses: actions/upload-artifact@v4
+        with:
+          name: slides-site-bundle
+          path: _site
+          retention-days: 1
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  publish-package:
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Download built slides bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: slides-site-bundle
+          path: _pkg/site
+
+      - name: Setup Node.js for GitHub Packages
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: "https://npm.pkg.github.com"
+
+      - name: Prepare GitHub Package metadata & README
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          REPO_FULL: ${{ github.repository }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          OWNER_LOWER=$(echo "$REPO_OWNER" | tr '[:upper:]' '[:lower:]')
+          REPO_SLUG=$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
+          BASE_URL="${PAGE_URL%/}"
+
+          cat <<EOF > _pkg/package.json
+          {
+            "name": "@${OWNER_LOWER}/${REPO_SLUG}-slides",
+            "version": "1.0.${RUN_NUMBER}",
+            "description": "Interactive Behavioral Design Pattern Slides (Observer, Mediator & Visitor) deployed on GitHub Pages",
+            "homepage": "${BASE_URL}/",
+            "repository": {
+              "type": "git",
+              "url": "https://github.com/${REPO_FULL}.git"
+            },
+            "publishConfig": {
+              "registry": "https://npm.pkg.github.com"
+            },
+            "files": [
+              "README.md",
+              "site/"
+            ]
+          }
+          EOF
+
+          cat <<EOF > _pkg/README.md
+          # Behavioral Design Patterns — Interactive Slides
+
+          - **Portal (Chọn bài thuyết trình):** ${BASE_URL}/
+          - **No.06 // Observer Pattern:** ${BASE_URL}/Observer/
+          - **No.07 // Mediator Pattern:** ${BASE_URL}/Mediator/
+          - **No.08 // Visitor Pattern:** ${BASE_URL}/Visitor/
+          EOF
+
+      - name: Publish to GitHub Packages (appears in repository Packages sidebar)
+        working-directory: _pkg
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish

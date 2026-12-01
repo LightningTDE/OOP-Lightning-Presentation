@@ -782,10 +782,13 @@ html, body {
   justify-content: center;
   align-items: center;
   text-align: center;
+  isolation: isolate;
   z-index: 2;
 }
 
 .thanks-en {
+  position: relative;
+  z-index: 3;
   font-family: var(--ef-font-ui);
   font-stretch: expanded;
   font-size: 138px;
@@ -800,6 +803,8 @@ html, body {
 }
 
 .thanks-vi {
+  position: relative;
+  z-index: 3;
   font-family: var(--ef-font-text);
   font-size: 46px;
   font-weight: 800;
@@ -811,6 +816,8 @@ html, body {
 }
 
 .thanks-sub {
+  position: relative;
+  z-index: 3;
   font-family: var(--ef-font-ui);
   font-stretch: expanded;
   font-size: 20px;

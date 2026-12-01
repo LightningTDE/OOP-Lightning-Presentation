@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light" data-ef-variant="projector-standard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mediator Pattern — Interactive Presentation (Endfield UI Light)</title>
+</head>
+<body>
+  <!-- Persistent Endfield Tri-Color Strip -->
+  <div class="ef-tri-strip" aria-hidden="true"></div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ================================================================
+           SLIDE 00 — MINIMAL SHOWCASE COVER + ANIMEJS.COM STARTUP (No.07)
+           ================================================================ -->
+      <section id="slide-cover" data-scene="cover">
+        <div class="slide-shell cover-shell">
+          <div class="cover-top">
+            <div class="ef-eyebrow"><span class="slash">//</span>BEHAVIORAL DESIGN PATTERN</div>
+            <div class="ef-tag ef-tag--signal">No.07 // MEDIATOR</div>
+          </div>
+
+          <div class="cover-stage">
+            <svg id="cover-kinetic-svg" class="cover-kinetic-svg" viewBox="0 0 1520 760" preserveAspectRatio="xMidYMid slice">
+              <!-- LAYER 1: Frame & Concentric Radar Rings -->
+              <g data-layer="1-bg">
+                <path class="k-draw" d="M 960,95 L 1460,95 L 1460,595 L 960,595 Z" fill="none" stroke="#141414" stroke-width="2.5" />
+                <path class="k-draw" d="M 1010,145 L 1410,145 L 1410,545 L 1010,545 Z" fill="none" stroke="#767670" stroke-width="2" stroke-dasharray="10 8" />
+                <circle class="k-ring" cx="1210" cy="345" r="190" fill="none" stroke="#141414" stroke-width="3" stroke-dasharray="18 12" />
+                <circle class="k-ring-2" cx="1210" cy="345" r="132" fill="none" stroke="#141414" stroke-width="3.5" />
+                <circle class="k-ring" cx="1210" cy="345" r="78" fill="none" stroke="#767670" stroke-width="2.5" />
+              </g>
+              <!-- LAYER 2: Star Hub Spokes (All components route through Center Mediator) -->
+              <g data-layer="2-paths">
+                <path class="k-draw" d="M 1210,345 L 1210,155 M 1210,345 L 1374,250 M 1210,345 L 1374,440 M 1210,345 L 1210,535 M 1210,345 L 1046,440 M 1210,345 L 1046,250" fill="none" stroke="#141414" stroke-width="2.8" />
+                <g id="cover-bars"></g>
+              </g>
+              <!-- LAYER 3: Expanding Central Mediator Pulse Ring -->
+              <g data-layer="3-packets">
+                <circle class="k-pulse" cx="1210" cy="345" r="8" fill="none" stroke="#141414" stroke-width="3.5" opacity="0" />
+              </g>
+              <!-- LAYER 4: Central Mediator Hub + 6 Peripheral Component Nodes -->
+              <g data-layer="4-nodes" id="cover-nodes">
+                <rect class="k-node" x="1192" y="137" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1356" y="232" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1356" y="422" width="36" height="36" fill="#FFFA00" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1192" y="517" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1028" y="422" width="36" height="36" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-node" x="1028" y="232" width="36" height="36" fill="#FFFA00" stroke="#141414" stroke-width="3.5" />
+                <rect class="k-core" x="1170" y="305" width="80" height="80" fill="#FFFA00" stroke="#141414" stroke-width="4" />
+                <rect class="k-core-in" x="1194" y="329" width="32" height="32" fill="#141414" />
+              </g>
+            </svg>
+
+            <div class="cover-title-block">
+              <div class="ef-eyebrow cover-sub-anim"><span class="slash">//</span>MẪU THIẾT KẾ HÀNH VI</div>
+              <h1 id="cover-wordmark" class="cover-wordmark" aria-label="MEDIATOR">
+                <span class="cover-char">M</span><span class="cover-char">E</span><span class="cover-char">D</span><span class="cover-char">I</span><span class="cover-char">A</span><span class="cover-char">T</span><span class="cover-char">O</span><span class="cover-char">R</span>
+              </h1>
+              <div class="cover-wordmark-hollow cover-sub-anim">DESIGN PATTERN</div>
+              <div class="cover-accent-rule cover-bar-anim"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 01 — 1. ĐẶT RA VẤN ĐỀ (SMART HOME APP: MESH -> CENTRAL HUB)
+           ================================================================ -->
+      <section id="slide-problem" data-scene="problem">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>01 &nbsp;|&nbsp; PROBLEM DESCRIPTION</div>
+              <h2 class="slide-title">1. Đặt ra vấn đề</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">01 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-problem" viewBox="0 0 1500 700">
+                <!-- LAYER 1: Tactical corner brackets -->
+                <g data-layer="1-bg">
+                  <path d="M 32,32 L 32,92 M 32,32 L 92,32" stroke="#767670" stroke-width="2" fill="none" />
+                  <path d="M 1468,668 L 1468,608 M 1468,668 L 1408,668" stroke="#767670" stroke-width="2" fill="none" />
+                </g>
+
+                <!-- LAYER 2: Tangled Direct Mesh (Step 1) + Clean Hub Spokes (Step 2) -->
+                <g data-layer="2-paths">
+                  <!-- Direct device-to-device tangled mesh (6 edges — native dashed RED!) -->
+                  <g id="m1-mesh" opacity="0">
+                    <path class="m1-mesh-line" d="M 380,185 L 1120,185" fill="none" stroke="#B3261E" stroke-width="5.5" stroke-dasharray="10 10" />
+                    <path class="m1-mesh-line" d="M 380,415 L 1120,415" fill="none" stroke="#B3261E" stroke-width="5.5" stroke-dasharray="10 10" />
+                    <path class="m1-mesh-line" d="M 380,185 L 380,415" fill="none" stroke="#B3261E" stroke-width="5.5" stroke-dasharray="10 10" />
+                    <path class="m1-mesh-line" d="M 1120,185 L 1120,415" fill="none" stroke="#B3261E" stroke-width="5.5" stroke-dasharray="10 10" />
+                    <path class="m1-mesh-line" d="M 380,185 L 1120,415" fill="none" stroke="#B3261E" stroke-width="5.5" stroke-dasharray="10 10" />
+                    <path class="m1-mesh-line" d="M 380,415 L 1120,185" fill="none" stroke="#B3261E" stroke-width="5.5" stroke-dasharray="10 10" />
+                  </g>
+
+                  <!-- Clean Star Spokes straight to Central Smartphone Hub (Step 2) -->
+                  <g id="m1-hub-links" opacity="0">
+                    <path id="m1-h1" class="m1-hub-line" d="M 380,185 L 750,490" fill="none" stroke="#0B6E4F" stroke-width="5.5" stroke-dasharray="9 9" />
+                    <path id="m1-h2" class="m1-hub-line" d="M 1120,185 L 750,490" fill="none" stroke="#0B6E4F" stroke-width="5.5" stroke-dasharray="9 9" />
+                    <path id="m1-h3" class="m1-hub-line" d="M 380,415 L 750,490" fill="none" stroke="#0B6E4F" stroke-width="5.5" stroke-dasharray="9 9" />
+                    <path id="m1-h4" class="m1-hub-line" d="M 1120,415 L 750,490" fill="none" stroke="#0B6E4F" stroke-width="5.5" stroke-dasharray="9 9" />
+                  </g>
+                </g>
+
+                <!-- LAYER 3: Signal Dots travelling through Central Hub (STRICTLY UNDER Layer 4 Nodes!) -->
+                <g data-layer="3-packets">
+                  <circle id="m1-dot-1" r="10" fill="#0B6E4F" stroke="#141414" stroke-width="2.5" opacity="0" />
+                  <circle id="m1-dot-2" r="10" fill="#FFFA00" stroke="#141414" stroke-width="2.5" opacity="0" />
+                </g>
+
+                <!-- LAYER 4: Smartphone Hub + 4 Smart Home Device Cards -->
+                <g data-layer="4-nodes">
+                  <!-- SMARTPHONE BEZEL (Starts centered full-height in Step 0, lowers cleanly in Steps 1 & 2) -->
+                  <g id="m1-phone" transform="translate(750, 395)">
+                    <!-- Outer phone body -->
+                    <rect x="-178" y="-290" width="356" height="580" fill="#141414" stroke="#141414" stroke-width="6" />
+                    <!-- Inner OLED screen -->
+                    <rect x="-162" y="-274" width="324" height="548" fill="#1F2024" stroke="#3A3A3A" stroke-width="2" />
+                    <!-- Top notch & status bar -->
+                    <rect x="-58" y="-274" width="116" height="24" fill="#141414" />
+                    <text x="-140" y="-250" font-family="Saira, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF">20:40</text>
+                    <rect x="116" y="-262" width="26" height="12" fill="none" stroke="#FFFFFF" stroke-width="2" />
+                    <rect x="119" y="-259" width="18" height="6" fill="#00E676" />
+
+                    <!-- Phone inner device grid (visible in Step 0 inside phone) -->
+                    <g id="m1-phone-icons">
+                      <!-- AC Mini Icon -->
+                      <g transform="translate(-74, -140)">
+                        <rect x="-46" y="-34" width="92" height="50" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+                        <line x1="-34" y1="-16" x2="34" y2="-16" stroke="#FFFFFF" stroke-width="3" />
+                        <path id="m1-pi-ac" d="M -20,24 Q -24,34 -18,42 M 0,24 Q -4,34 2,42 M 20,24 Q 16,34 22,42" fill="none" stroke="#38BDF8" stroke-width="3.5" opacity="0.25" />
+                      </g>
+                      <!-- Light Bulb Mini Icon -->
+                      <g transform="translate(74, -140)">
+                        <!-- Illuminated inner glow, filament & rays (lights up in Step 0!) -->
+                        <g id="m1-pi-light-glow" opacity="0.2">
+                          <path d="M -14,2 A 18.5,18.5 0 1,1 14,2 C 11,6 9,10 9,16 L -9,16 C -9,10 -11,6 -14,2 Z" fill="#FFFA00" opacity="0.26" />
+                          <path d="M -3.5,16 L -4.5,-3 L -2,-7.5 L 0,-3 L 2,-7.5 L 4.5,-3 L 3.5,16" fill="none" stroke="#FFFA00" stroke-width="2" stroke-linejoin="miter" />
+                          <path d="M 0,-35 L 0,-42 M -18,-27 L -23,-32 M 18,-27 L 23,-32 M -25,-10 L -32,-10 M 25,-10 L 32,-10" stroke="#FFFA00" stroke-width="2.6" stroke-linecap="square" />
+                        </g>
+                        <!-- Edison glass bulb silhouette -->
+                        <path d="M -14,2 A 18.5,18.5 0 1,1 14,2 C 11,6 9,10 9,16 L -9,16 C -9,10 -11,6 -14,2 Z" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" />
+                        <!-- Screw base & contact tip -->
+                        <rect x="-8.5" y="16" width="17" height="12" fill="#2A2B30" stroke="#FFFFFF" stroke-width="2.6" />
+                        <line x1="-8.5" y1="20.5" x2="8.5" y2="20.5" stroke="#FFFFFF" stroke-width="2.2" />
+                        <line x1="-8.5" y1="24.5" x2="8.5" y2="24.5" stroke="#FFFFFF" stroke-width="2.2" />
+                        <polygon points="-4.5,28 -3,32 3,32 4.5,28" fill="#FFFFFF" />
+                      </g>
+                      <!-- Heating Mini Icon -->
+                      <g transform="translate(-74, 0)">
+                        <polygon points="0,-36 -42,-2 -32,-2 -32,32 32,32 32,-2 42,-2" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+                        <circle id="m1-pi-heat" cx="0" cy="10" r="11" fill="none" stroke="#FFB31F" stroke-width="3.5" opacity="0.25" />
+                      </g>
+                      <!-- Security Camera Mini Icon -->
+                      <g transform="translate(74, 0)">
+                        <rect x="-32" y="-14" width="54" height="28" fill="none" stroke="#FFFFFF" stroke-width="3.5" transform="rotate(-18)" />
+                        <circle id="m1-pi-cam" cx="-28" cy="-16" r="6" fill="#FF3B30" opacity="0.2" />
+                        <path d="M 10,6 L 26,28 L 40,28" fill="none" stroke="#FFFFFF" stroke-width="3.5" />
+                      </g>
+                    </g>
+
+                    <!-- Central Wi-Fi / Hub Symbol -->
+                    <g id="m1-wifi" transform="translate(0, 148)">
+                      <path id="m1-wifi-3" d="M -52,-18 A 74,74 0 0,1 52,-18" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="square" />
+                      <path id="m1-wifi-2" d="M -34,0 A 48,48 0 0,1 34,0" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="square" />
+                      <path id="m1-wifi-1" d="M -16,18 A 24,24 0 0,1 16,18" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="square" />
+                      <circle id="m1-wifi-0" cx="0" cy="34" r="6.5" fill="#FFFFFF" />
+                    </g>
+                    <text id="m1-hub-label" x="0" y="-190" text-anchor="middle" font-family="Saira, sans-serif" font-size="22" font-weight="800" letter-spacing="2" fill="#FFFA00" opacity="0">MEDIATOR HUB</text>
+                  </g>
+
+                  <!-- 4 EXTERNAL SMART HOME DEVICE TILES (Pop out in Step 1 & Step 2) -->
+                  <!-- Device 1: Air Conditioner (Top-Left) -->
+                  <g id="m1-dev-ac" transform="translate(380, 185)" opacity="0">
+                    <rect x="-92" y="-76" width="184" height="152" fill="#2A2B30" stroke="#141414" stroke-width="4" />
+                    <rect x="-82" y="-66" width="164" height="132" fill="none" stroke="#767670" stroke-width="2" />
+                    <rect x="-54" y="-38" width="108" height="46" fill="none" stroke="#FFFFFF" stroke-width="4" />
+                    <line x1="-42" y1="-16" x2="42" y2="-16" stroke="#FFFFFF" stroke-width="3.5" />
+                    <path d="M -24,20 Q -28,32 -20,42 M 0,20 Q -4,32 4,42 M 24,20 Q 20,32 28,42" fill="none" stroke="#38BDF8" stroke-width="4" />
+                  </g>
+
+                  <!-- Device 2: Smart Light (Top-Right) -->
+                  <g id="m1-dev-light" transform="translate(1120, 185)" opacity="0">
+                    <rect x="-92" y="-76" width="184" height="152" fill="#2A2B30" stroke="#141414" stroke-width="4" />
+                    <rect x="-82" y="-66" width="164" height="132" fill="none" stroke="#767670" stroke-width="2" />
+                    <!-- Radial sunburst rays -->
+                    <path d="M 0,-46 L 0,-56 M -23,-36 L -30,-43 M 23,-36 L 30,-43 M -33,-14 L -44,-14 M 33,-14 L 44,-14 M -28,6 L -36,11 M 28,6 L 36,11" stroke="#FFFA00" stroke-width="3.6" stroke-linecap="square" />
+                    <!-- Edison glass globe with subtle warm glow -->
+                    <path d="M -18.4,1.4 A 24,24 0 1,1 18.4,1.4 C 14,7 12,13 12,22 L -12,22 C -12,13 -14,7 -18.4,1.4 Z" fill="#FFFA00" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="3.8" stroke-linejoin="round" />
+                    <!-- Glass highlight -->
+                    <path d="M -14,-23 A 16,16 0 0,1 -4,-30" fill="none" stroke="#FFFFFF" stroke-width="2.6" opacity="0.65" stroke-linecap="round" />
+                    <!-- Glowing tungsten filament -->
+                    <path d="M -5,22 L -6,-5 L -3,-11 L 0,-5 L 3,-11 L 6,-5 L 5,22" fill="none" stroke="#FFFA00" stroke-width="2.6" stroke-linejoin="miter" />
+                    <!-- Threaded E27 screw base & contact nub -->
+                    <rect x="-11" y="22" width="22" height="16" fill="#3A3A3A" stroke="#FFFFFF" stroke-width="3.2" />
+                    <line x1="-11" y1="27.5" x2="11" y2="27.5" stroke="#FFFFFF" stroke-width="2.5" />
+                    <line x1="-11" y1="33" x2="11" y2="33" stroke="#FFFFFF" stroke-width="2.5" />
+                    <polygon points="-6,38 -4,44 4,44 6,38" fill="#FFFFFF" />
+                  </g>
+
+                  <!-- Device 3: Heating System (Bottom-Left) -->
+                  <g id="m1-dev-heat" transform="translate(380, 415)" opacity="0">
+                    <rect x="-92" y="-76" width="184" height="152" fill="#2A2B30" stroke="#141414" stroke-width="4" />
+                    <rect x="-82" y="-66" width="164" height="132" fill="none" stroke="#767670" stroke-width="2" />
+                    <polygon points="0,-46 -50,-4 -38,-4 -38,40 38,40 38,-4 50,-4" fill="none" stroke="#FFFFFF" stroke-width="4" />
+                    <circle cx="0" cy="14" r="12" fill="none" stroke="#FFB31F" stroke-width="4" />
+                    <path d="M 0,-4 L 0,-10 M 0,32 L 0,36 M -18,14 L -24,14 M 18,14 L 24,14" stroke="#FFB31F" stroke-width="3.5" />
+                  </g>
+
+                  <!-- Device 4: Security Camera (Bottom-Right) -->
+                  <g id="m1-dev-cam" transform="translate(1120, 415)" opacity="0">
+                    <rect x="-92" y="-76" width="184" height="152" fill="#2A2B30" stroke="#141414" stroke-width="4" />
+                    <rect x="-82" y="-66" width="164" height="132" fill="none" stroke="#767670" stroke-width="2" />
+                    <rect x="-38" y="-18" width="68" height="34" fill="none" stroke="#FFFFFF" stroke-width="4" transform="rotate(-18)" />
+                    <circle cx="-36" cy="-22" r="8" fill="#FF3B30" />
+                    <path d="M 14,10 L 34,38 L 52,38" fill="none" stroke="#FFFFFF" stroke-width="4" />
+                  </g>
+                </g>
+
+                <!-- LAYER 5: Centered Status Tag (outer transform isolated from Anime.js translateY!) -->
+                <g data-layer="5-overlays">
+                  <g transform="translate(750, 62)">
+                    <g id="m1-tag-bad" opacity="0">
+                      <rect x="-250" y="-22" width="500" height="44" fill="#FDECEC" stroke="#B3261E" stroke-width="3" />
+                      <text x="0" y="8" text-anchor="middle" font-family="Saira, sans-serif" font-size="22" font-weight="800" fill="#B3261E">DIRECT MESH // RỐI RẮM &amp; KHÓ BẢO TRÌ</text>
+                    </g>
+                  </g>
+                  <g transform="translate(750, 62)">
+                    <g id="m1-tag-good" opacity="0">
+                      <rect x="-250" y="-22" width="500" height="44" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="3" />
+                      <text x="0" y="8" text-anchor="middle" font-family="Saira, sans-serif" font-size="22" font-weight="800" fill="#0B6E4F">CENTRAL MEDIATOR // ĐIỀU PHỐI TẬP TRUNG</text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 02 — 2a. ĐỊNH NGHĨA (AIR TRAFFIC CONTROL TOWER + 2 AIRPLANES)
+           ================================================================ -->
+      <section id="slide-concept" data-scene="concept">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>02A &nbsp;|&nbsp; DESIGN PATTERN CONCEPT</div>
+              <h2 class="slide-title">2a. Định nghĩa</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">02 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-concept" viewBox="0 0 1500 680">
+                <!-- LAYER 1: Tactical Grid Markers & Radar Rings -->
+                <g data-layer="1-bg">
+                  <path d="M 32,32 L 32,92 M 32,32 L 92,32" stroke="#767670" stroke-width="2" fill="none" />
+                  <path d="M 1468,648 L 1468,588 M 1468,648 L 1408,648" stroke="#767670" stroke-width="2" fill="none" />
+                  <circle id="c-radar-1" cx="750" cy="215" r="30" fill="none" stroke="#0B6E4F" stroke-width="3" opacity="0" />
+                  <circle id="c-radar-2" cx="750" cy="215" r="30" fill="none" stroke="#0B57D0" stroke-width="3" opacity="0" />
+                </g>
+
+                <!-- LAYER 2: Signal Beams (Plane A -> Tower, Plane B -> Tower) & No Direct Arc -->
+                <g data-layer="2-paths">
+                  <path id="c-beam-left" d="M 352,326 L 750,215" fill="none" stroke="#0B57D0" stroke-width="5.5" stroke-dasharray="10 8" opacity="0" />
+                  <path id="c-beam-right" d="M 1054,204 L 750,215" fill="none" stroke="#0B6E4F" stroke-width="5.5" stroke-dasharray="10 8" opacity="0" />
+
+                  <!-- Red curved arc: "no direct communication" (like Video 00:37-00:46!) -->
+                  <path id="c-nodirect-arc" d="M 325,270 Q 640,95 1025,145" fill="none" stroke="#B3261E" stroke-width="5" opacity="0" />
+                  <g id="c-nodirect-cross" opacity="0">
+                    <circle cx="670" cy="140" r="22" fill="#FDECEC" stroke="#B3261E" stroke-width="3.5" />
+                    <path d="M 660,130 L 680,150 M 680,130 L 660,150" stroke="#B3261E" stroke-width="4" />
+                  </g>
+                  <text id="c-nodirect-txt" x="670" y="96" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#B3261E" opacity="0">no direct communication</text>
+
+                  <!-- Signal motion guides -->
+                  <path id="c-guide-l2t" d="M 352,326 L 750,215" fill="none" stroke="none" />
+                  <path id="c-guide-t2r" d="M 750,215 L 1054,204" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 4: Airplanes + Central Control Tower (MEDIATOR) -->
+                <g data-layer="4-nodes">
+                  <!-- Left Airplane (Blue, smaller, facing right — clean fuselage, windshield, upper windows & belly wing!) -->
+                  <g id="c-plane-left" transform="translate(260, 326)" style="transition: opacity 480ms ease;">
+                    <path d="M -82,10 L -82,-4 L -62,-36 L -44,-36 L -50,-12 L 42,-12 C 66,-12 84,-4 84,5 C 84,12 68,16 42,16 L -58,16 Z" fill="#EBF2FF" stroke="#0B57D0" stroke-width="3.8" stroke-linejoin="round" />
+                    <path d="M 54,-11 L 68,-11 C 74,-8 77,-4 78,-1 L 56,-1 Z" fill="#0B57D0" />
+                    <circle cx="-24" cy="-2" r="3.5" fill="#0B57D0" />
+                    <circle cx="-8" cy="-2" r="3.5" fill="#0B57D0" />
+                    <circle cx="8" cy="-2" r="3.5" fill="#0B57D0" />
+                    <circle cx="24" cy="-2" r="3.5" fill="#0B57D0" />
+                    <path d="M 14,9 L -18,46 L -38,46 L -12,9 Z" fill="#EBF2FF" stroke="#0B57D0" stroke-width="3.6" stroke-linejoin="round" />
+                  </g>
+
+                  <!-- Right Airplane (Green, larger, facing left — clean fuselage, windshield, upper windows & belly wing!) -->
+                  <g id="c-plane-right" transform="translate(1200, 198)" style="transition: opacity 480ms ease;">
+                    <path d="M 134,14 L 134,-6 L 102,-56 L 74,-56 L 84,-18 L -66,-18 C -106,-18 -138,-5 -138,8 C -138,18 -110,24 -66,24 L 96,24 Z" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="4.2" stroke-linejoin="round" />
+                    <path d="M -84,-16 L -108,-16 C -118,-12 -124,-6 -126,-2 L -88,-2 Z" fill="#0B6E4F" />
+                    <circle cx="-60" cy="-3" r="5.5" fill="none" stroke="#0B6E4F" stroke-width="3" />
+                    <circle cx="-34" cy="-3" r="5.5" fill="none" stroke="#0B6E4F" stroke-width="3" />
+                    <circle cx="-8" cy="-3" r="5.5" fill="none" stroke="#0B6E4F" stroke-width="3" />
+                    <circle cx="18" cy="-3" r="5.5" fill="none" stroke="#0B6E4F" stroke-width="3" />
+                    <circle cx="44" cy="-3" r="5.5" fill="none" stroke="#0B6E4F" stroke-width="3" />
+                    <path d="M -24,14 L 22,70 L 52,70 L 16,14 Z" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="4" stroke-linejoin="round" />
+                  </g>
+
+                  <!-- Central Air Traffic Control Tower (MEDIATOR) -->
+                  <g id="c-tower" transform="translate(750, 440)">
+                    <!-- Antenna spire -->
+                    <rect x="-5" y="-225" width="10" height="52" fill="#141414" />
+                    <circle id="c-tower-tip" cx="0" cy="-225" r="9" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                    <!-- Roof cap -->
+                    <rect x="-78" y="-175" width="156" height="32" fill="#84847E" stroke="#141414" stroke-width="4" />
+                    <!-- Observation deck (upper cabin) -->
+                    <polygon points="-112,-143 112,-143 112,-95 -112,-95" fill="#9E9E98" stroke="#141414" stroke-width="4" />
+                    <!-- Slanted control room windows -->
+                    <polygon points="-100,-95 100,-95 82,-45 -82,-45" fill="#2A2B30" stroke="#141414" stroke-width="4" />
+                    <line x1="-40" y1="-95" x2="-32" y2="-45" stroke="#767670" stroke-width="3" />
+                    <line x1="40" y1="-95" x2="32" y2="-45" stroke="#767670" stroke-width="3" />
+                    <!-- Main tower shaft -->
+                    <polygon points="-68,-45 68,-45 92,240 -92,240" fill="#84847E" stroke="#141414" stroke-width="4" />
+                    <!-- MEDIATOR high-contrast Endfield badge on tower -->
+                    <g id="c-mediator-badge" transform="translate(0, 74)" opacity="0">
+                      <rect x="-106" y="-28" width="212" height="56" fill="#FFFA00" stroke="#141414" stroke-width="4" />
+                      <text x="0" y="10" text-anchor="middle" font-family="Saira, sans-serif" font-size="30" font-weight="800" letter-spacing="2" fill="#141414">MEDIATOR</text>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- LAYER 5: Unified Morphing Radio Packet (SIGNAL -> CLEAR) ABOVE Control Tower -->
+                <g data-layer="5-packets-top">
+                  <g id="c-sig-pkt" opacity="0">
+                    <g id="c-sig-inner">
+                      <rect id="c-sig-bg" x="-48" y="-18" width="96" height="36" fill="#0B57D0" stroke="#141414" stroke-width="2.8" />
+                      <text id="c-sig-txt-1" x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF">SIGNAL</text>
+                      <text id="c-sig-txt-2" x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF" opacity="0">CLEAR</text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Presenter-paced: Step 0 = Frame only, Step 1 = Signals & No Direct Arc, Step 2 = MEDIATOR Highlight & Coordination -->
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 03 — 2b. CẤU TRÚC MẪU THIẾT KẾ (4 ACTORS FORMAL DESCRIPTION)
+           ================================================================ -->
+      <section id="slide-structure" data-scene="structure">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>02B &nbsp;|&nbsp; FORMAL DESCRIPTION</div>
+              <h2 class="slide-title">2b. Cấu trúc mẫu thiết kế</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">02 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-structure" viewBox="0 0 1500 660">
+                <!-- LAYER 1: Dashed Placeholder Silhouettes (matches Video 01:30!) -->
+                <g data-layer="1-bg">
+                  <rect id="f-ph-med" class="uml-box-dashed" x="75" y="74" width="535" height="162" />
+                  <rect id="f-ph-cmed" class="uml-box-dashed" x="75" y="346" width="535" height="218" />
+                  <rect id="f-ph-comp" class="uml-box-dashed" x="920" y="74" width="490" height="148" />
+                  <rect id="f-ph-c1" class="uml-box-dashed" x="780" y="346" width="460" height="96" />
+                  <rect id="f-ph-c2" class="uml-box-dashed" x="950" y="486" width="460" height="96" />
+                </g>
+
+                <!-- LAYER 2: Inheritance Arrows (Shaft + Gray-Filled Head) + Dotted References & Signal Routes -->
+                <g data-layer="2-paths">
+                  <!-- ConcreteMediator -> Mediator -->
+                  <path id="f-inh-med" class="uml-arrow" d="M 342,346 L 342,254" opacity="0" />
+                  <polygon id="f-inh-med-h" class="uml-head-inherit" points="330,256 342,236 354,256" opacity="0" />
+
+                  <!-- Component -> Mediator dotted reference -->
+                  <path id="f-ref-m" class="uml-dash-path" d="M 920,160 L 628,160" opacity="0" />
+                  <polygon id="f-ref-m-h" class="uml-head-inherit" points="630,149 610,160 630,171" opacity="0" />
+
+                  <!-- ConcreteComponent1 -> Component -->
+                  <path id="f-inh-c1" class="uml-arrow" d="M 1010,346 L 1010,240" opacity="0" />
+                  <polygon id="f-inh-c1-h" class="uml-head-inherit" points="998,242 1010,222 1022,242" opacity="0" />
+
+                  <!-- ConcreteComponent2 -> Component -->
+                  <path id="f-inh-c2" class="uml-arrow" d="M 1340,486 L 1340,240" opacity="0" />
+                  <polygon id="f-inh-c2-h" class="uml-head-inherit" points="1328,242 1340,222 1352,242" opacity="0" />
+
+                  <!-- Step 4 Blue Signal Routes: C1 -> ConcreteMediator -> C2 -->
+                  <path id="f-sig-in" fill="none" stroke="#0B57D0" stroke-width="4" stroke-dasharray="8 8" d="M 780,394 L 626,394" opacity="0" />
+                  <polygon id="f-sig-in-h" fill="#0B57D0" points="630,384 612,394 630,404" opacity="0" />
+
+                  <path id="f-sig-out" fill="none" stroke="#0B57D0" stroke-width="4" stroke-dasharray="8 8" d="M 610,498 L 765,498 L 765,534 L 934,534" opacity="0" />
+                  <polygon id="f-sig-out-h" fill="#0B57D0" points="930,524 948,534 930,544" opacity="0" />
+
+                  <!-- Inner-to-Inner Motion Guides (Packets emerge FROM inside source -> slide INSIDE target!) -->
+                  <path id="f-guide-in" d="M 900,394 L 460,394" fill="none" stroke="none" />
+                  <path id="f-guide-out" d="M 460,498 L 765,498 L 765,534 L 1100,534" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 3: Moving Signal Pills (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                <g data-layer="3-packets">
+                  <g id="f-pill-in" opacity="0">
+                    <polygon class="event-pill-bg" points="-68,-22 68,-22 68,12 58,22 -68,22" />
+                    <text class="event-pill-label" x="0" y="-5" text-anchor="middle">SIGNAL</text>
+                    <text class="event-pill-name" x="0" y="14" text-anchor="middle">Event</text>
+                  </g>
+                  <g id="f-pill-out" opacity="0">
+                    <polygon class="event-pill-bg" points="-68,-22 68,-22 68,12 58,22 -68,22" />
+                    <text class="event-pill-label" x="0" y="-5" text-anchor="middle">NOTIFY</text>
+                    <text class="event-pill-name" x="0" y="14" text-anchor="middle">Event</text>
+                  </g>
+                </g>
+
+                <!-- LAYER 4: Opaque UML Boxes (Snug INTERFACE / CLASS masks!) -->
+                <g data-layer="4-nodes">
+                  <g id="f-actor-med" opacity="0">
+                    <rect class="uml-box" x="75" y="74" width="535" height="162" />
+                    <rect class="uml-stereotype-bg" x="96" y="63" width="114" height="22" />
+                    <text class="uml-stereotype" x="103" y="79">INTERFACE</text>
+                    <text class="uml-title" x="342" y="122" text-anchor="middle">Mediator</text>
+                    <line x1="95" y1="140" x2="590" y2="140" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member-muted" x="102" y="174">components: Component[];</text>
+                    <text class="uml-member" x="102" y="206">signal(sender: Component, event: string): void;</text>
+                  </g>
+
+                  <g id="f-actor-cmed" opacity="0">
+                    <rect id="f-cmed-box" class="uml-box" x="75" y="346" width="535" height="218" />
+                    <rect class="uml-stereotype-bg" x="96" y="335" width="74" height="22" />
+                    <text class="uml-stereotype" x="103" y="351">CLASS</text>
+                    <text class="uml-title" x="342" y="394" text-anchor="middle">ConcreteMediator</text>
+                    <line x1="95" y1="414" x2="590" y2="414" stroke="#767670" stroke-width="2" />
+                    <rect id="f-cmed-hl" x="94" y="428" width="496" height="32" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member" x="102" y="450">signal(sender: Component, event: string): void;</text>
+                    <text class="uml-member-muted" x="102" y="488">concreteComponent1(event: string): void;</text>
+                    <rect id="f-cmed-hl2" x="94" y="504" width="496" height="32" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member-muted" x="102" y="526">concreteComponent2(event: string): void;</text>
+                  </g>
+
+                  <g id="f-actor-comp" opacity="0">
+                    <rect class="uml-box" x="920" y="74" width="490" height="148" />
+                    <rect class="uml-stereotype-bg" x="942" y="63" width="114" height="22" />
+                    <text class="uml-stereotype" x="949" y="79">INTERFACE</text>
+                    <text class="uml-title" x="1165" y="122" text-anchor="middle">Component</text>
+                    <line x1="940" y1="142" x2="1390" y2="142" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="1165" y="182" text-anchor="middle">mediator: Mediator;</text>
+                  </g>
+
+                  <g id="f-actor-c1" opacity="0">
+                    <rect id="f-c1-box" class="uml-box" x="780" y="346" width="460" height="96" />
+                    <rect class="uml-stereotype-bg" x="802" y="335" width="74" height="22" />
+                    <text class="uml-stereotype" x="809" y="351">CLASS</text>
+                    <text class="uml-title" x="1010" y="406" text-anchor="middle">ConcreteComponent1</text>
+                  </g>
+
+                  <g id="f-actor-c2" opacity="0">
+                    <rect id="f-c2-box" class="uml-box" x="950" y="486" width="460" height="96" />
+                    <rect class="uml-stereotype-bg" x="972" y="475" width="74" height="22" />
+                    <text class="uml-stereotype" x="979" y="491">CLASS</text>
+                    <text class="uml-title" x="1180" y="546" text-anchor="middle">ConcreteComponent2</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 04 — 3a. TRIỂN KHAI LÝ THUYẾT (1/3): MEDIATOR & COLLEAGUE
+           ================================================================ -->
+      <section id="slide-java-interfaces" data-scene="java1">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A.1 &nbsp;|&nbsp; JAVA INTERFACES &amp; ABSTRACT</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết (1/3)</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body" style="gap:18px;">
+            <div class="code-grid-2">
+              <div id="j1-card-med" class="code-card">
+                <div class="code-card-head"><span>MEDIATOR INTERFACE</span><span class="code-card-file">Mediator.java</span></div>
+                <pre class="code-block"><span class="code-line"><span class="tok-kw">public interface</span> <span class="tok-type">Mediator</span> {</span>
+<span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">registerColleague</span>(<span class="tok-type">Colleague</span> colleague);</span>
+<span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">sendMessage</span>(<span class="tok-type">String</span> message,</span>
+<span class="code-line" data-j1="1">                   <span class="tok-type">Colleague</span> originator);</span>
+<span class="code-line">}</span></pre>
+              </div>
+
+              <div id="j1-card-col" class="code-card">
+                <div class="code-card-head"><span>ABSTRACT COLLEAGUE</span><span class="code-card-file">Colleague.java</span></div>
+                <pre class="code-block"><span class="code-line"><span class="tok-kw">public abstract class</span> <span class="tok-type">Colleague</span> {</span>
+<span class="code-line" data-j1="2">  <span class="tok-kw">protected</span> <span class="tok-type">Mediator</span> mediator;</span>
+<span class="code-line"></span>
+<span class="code-line" data-j1="2">  <span class="tok-kw">public</span> <span class="tok-fn">Colleague</span>(<span class="tok-type">Mediator</span> mediator) {</span>
+<span class="code-line" data-j1="2">    <span class="tok-kw">this</span>.mediator = mediator;</span>
+<span class="code-line" data-j1="2">  }</span>
+<span class="code-line"></span>
+<span class="code-line" data-j1="2">  <span class="tok-kw">public abstract void</span> <span class="tok-fn">receiveMessage</span>(<span class="tok-type">String</span> message);</span>
+<span class="code-line">}</span></pre>
+              </div>
+            </div>
+
+            <div class="ef-panel" style="height:122px; flex-shrink:0;">
+              <svg viewBox="0 0 1500 116" width="100%" height="100%">
+                <g data-layer="2-paths">
+                  <path d="M 450,44 L 1036,44" stroke="#141414" stroke-width="3" />
+                  <polygon class="uml-head-solid" points="1032,36 1048,44 1032,52" />
+                  <text x="750" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414">sendMessage(msg, origin) → receiveMessage(msg)</text>
+
+                  <path d="M 1050,76 L 464,76" stroke="#141414" stroke-width="3" stroke-dasharray="8 6" />
+                  <polygon class="uml-head-solid" points="468,68 452,76 468,84" />
+                  <text x="750" y="100" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#3A3A3A">protected Mediator mediator</text>
+                </g>
+                <g data-layer="4-nodes">
+                  <rect id="j1-uml-med" x="110" y="26" width="340" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" style="transition: fill 260ms ease;" />
+                  <text x="280" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">«interface» Mediator</text>
+                  <rect id="j1-uml-col" x="1050" y="26" width="340" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" style="transition: fill 260ms ease;" />
+                  <text x="1220" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">«abstract» Colleague</text>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 05 — 3a. TRIỂN KHAI LÝ THUYẾT (2/3): CONCRETE CLASSES
+           ================================================================ -->
+      <section id="slide-java-concrete" data-scene="java2">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A.2 &nbsp;|&nbsp; CONCRETE CLASSES</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết (2/3)</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="code-grid-2">
+              <div id="j2-card-med" class="code-card">
+                <div class="code-card-head"><span>CONCRETE MEDIATOR</span><span class="code-card-file">ConcreteMediator.java</span></div>
+                <pre class="code-block" style="font-size:18px; line-height:1.42;"><span class="code-line" data-no-dim="true"><span class="tok-kw">import</span> java.util.ArrayList; <span class="tok-kw">import</span> java.util.List;</span>
+<span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteMediator</span> <span class="tok-kw">implements</span> <span class="tok-type">Mediator</span> {</span>
+<span class="code-line" data-j2="1">  <span class="tok-kw">private</span> <span class="tok-type">List&lt;Colleague&gt;</span> colleagues = <span class="tok-kw">new</span> <span class="tok-type">ArrayList&lt;&gt;</span>();</span>
+<span class="code-line"></span>
+<span class="code-line" data-j2="1">  <span class="tok-ann">@Override</span></span>
+<span class="code-line" data-j2="1">  <span class="tok-kw">public void</span> <span class="tok-fn">registerColleague</span>(<span class="tok-type">Colleague</span> c) {</span>
+<span class="code-line" data-j2="1">    colleagues.add(c);</span>
+<span class="code-line" data-j2="1">  }</span>
+<span class="code-line" data-j2="2">  <span class="tok-ann">@Override</span></span>
+<span class="code-line" data-j2="2">  <span class="tok-kw">public void</span> <span class="tok-fn">sendMessage</span>(<span class="tok-type">String</span> msg, <span class="tok-type">Colleague</span> origin) {</span>
+<span class="code-line" data-j2="2">    <span class="tok-kw">for</span> (<span class="tok-type">Colleague</span> c : colleagues) {</span>
+<span class="code-line" data-j2="2">      <span class="tok-kw">if</span> (c != origin) c.<span class="tok-fn">receiveMessage</span>(msg);</span>
+<span class="code-line" data-j2="2">    }</span>
+<span class="code-line" data-j2="2">  }</span>
+<span class="code-line" data-no-dim="true">}</span></pre>
+              </div>
+
+              <div id="j2-card-col" class="code-card">
+                <div class="code-card-head"><span>CONCRETE COLLEAGUES</span><span class="code-card-file">ConcreteColleague1 &amp; 2.java</span></div>
+                <pre class="code-block" style="font-size:18px; line-height:1.42;"><span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteColleague1</span> <span class="tok-kw">extends</span> <span class="tok-type">Colleague</span> {</span>
+<span class="code-line">  <span class="tok-kw">public</span> <span class="tok-fn">ConcreteColleague1</span>(<span class="tok-type">Mediator</span> m) { <span class="tok-kw">super</span>(m); }</span>
+<span class="code-line" data-j2="2">  <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">receiveMessage</span>(<span class="tok-type">String</span> msg) {</span>
+<span class="code-line" data-j2="2">    System.out.println(<span class="tok-str">"ConcreteColleague1 received: "</span> + msg);</span>
+<span class="code-line" data-j2="2">  }</span>
+<span class="code-line" data-no-dim="true">}</span>
+<span class="code-line"></span>
+<span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteColleague2</span> <span class="tok-kw">extends</span> <span class="tok-type">Colleague</span> {</span>
+<span class="code-line">  <span class="tok-kw">public</span> <span class="tok-fn">ConcreteColleague2</span>(<span class="tok-type">Mediator</span> m) { <span class="tok-kw">super</span>(m); }</span>
+<span class="code-line" data-j2="2">  <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">receiveMessage</span>(<span class="tok-type">String</span> msg) {</span>
+<span class="code-line" data-j2="2">    System.out.println(<span class="tok-str">"ConcreteColleague2 received: "</span> + msg);</span>
+<span class="code-line" data-j2="2">  }</span>
+<span class="code-line" data-no-dim="true">}</span></pre>
+              </div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 06 — 3a. TRIỂN KHAI LÝ THUYẾT (3/3): EXECUTION TRACE
+           ================================================================ -->
+      <section id="slide-java-demo" data-scene="java3">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A.3 &nbsp;|&nbsp; EXECUTION TRACE</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết (3/3)</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="code-grid-2">
+              <div class="code-card">
+                <div class="code-card-head"><span>CLIENT DRIVER</span><span class="code-card-file">Main.java</span></div>
+                <pre class="code-block" style="font-size:18.5px; line-height:1.52;"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">Main</span> {</span>
+<span class="code-line">  <span class="tok-kw">public static void</span> <span class="tok-fn">main</span>(<span class="tok-type">String</span>[] args) {</span>
+<span class="code-line" data-j3="1">    <span class="tok-type">Mediator</span> mediator = <span class="tok-kw">new</span> <span class="tok-type">ConcreteMediator</span>();</span>
+<span class="code-line"></span>
+<span class="code-line" data-j3="2">    <span class="tok-type">Colleague</span> colleague1 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteColleague1</span>(mediator);</span>
+<span class="code-line" data-j3="2">    <span class="tok-type">Colleague</span> colleague2 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteColleague2</span>(mediator);</span>
+<span class="code-line"></span>
+<span class="code-line" data-j3="3">    mediator.<span class="tok-fn">registerColleague</span>(colleague1);</span>
+<span class="code-line" data-j3="3">    mediator.<span class="tok-fn">registerColleague</span>(colleague2);</span>
+<span class="code-line"></span>
+<span class="code-line" data-j3="4">    colleague1.<span class="tok-fn">receiveMessage</span>(<span class="tok-str">"Hello from Colleague1"</span>);</span>
+<span class="code-line" data-j3="4">    colleague2.<span class="tok-fn">receiveMessage</span>(<span class="tok-str">"Hello from Colleague2"</span>);</span>
+<span class="code-line">  }</span>
+<span class="code-line">}</span></pre>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:16px; min-height:0;">
+                <div class="ef-panel" style="flex:1; min-height:0;">
+                  <svg id="svg-demo-trace" viewBox="0 0 700 440" width="100%" height="100%">
+                    <!-- LAYER 2: Register Links & Separate Heads + Inner-to-Inner Motion Guides -->
+                    <g data-layer="2-paths">
+                      <path id="j3-link-1" d="M 272,222 L 352,222 L 352,124 L 424,124" fill="none" stroke="#141414" stroke-width="3" opacity="0" />
+                      <polygon id="j3-head-1" class="uml-head-solid" points="420,116 436,124 420,132" opacity="0" />
+
+                      <path id="j3-link-2" d="M 272,274 L 352,274 L 352,312 L 424,312" fill="none" stroke="#141414" stroke-width="3" opacity="0" />
+                      <polygon id="j3-head-2" class="uml-head-solid" points="420,304 436,312 420,320" opacity="0" />
+
+                      <path id="j3-guide-1" d="M 190,222 L 352,222 L 352,124 L 520,124" fill="none" stroke="none" />
+                      <path id="j3-guide-2" d="M 190,274 L 352,274 L 352,312 L 520,312" fill="none" stroke="none" />
+                    </g>
+
+                    <!-- LAYER 3: Moving MSG Packets (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                    <g data-layer="3-packets">
+                      <g id="j3-msg-1" opacity="0">
+                        <rect x="-46" y="-17" width="92" height="34" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                        <text x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414">MSG 1</text>
+                      </g>
+                      <g id="j3-msg-2" opacity="0">
+                        <rect x="-46" y="-17" width="92" height="34" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                        <text x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414">MSG 2</text>
+                      </g>
+                    </g>
+
+                    <!-- LAYER 4: Opaque Mediator & Colleague Nodes -->
+                    <g data-layer="4-nodes">
+                      <g id="j3-med" opacity="0">
+                        <rect class="uml-box" x="26" y="120" width="246" height="196" />
+                        <rect x="26" y="120" width="246" height="36" fill="#141414" />
+                        <text x="149" y="144" text-anchor="middle" font-family="Saira, sans-serif" font-size="17" font-weight="800" fill="#FFFA00">mediator : ConcreteMediator</text>
+                        <text x="42" y="186" font-family="JetBrains Mono, monospace" font-size="15.5" font-weight="700" fill="#3A3A3A">colleagues[]:</text>
+                        <rect id="j3-slot-1" x="42" y="202" width="214" height="40" fill="#F5F5F0" stroke="#767670" stroke-width="2" stroke-dasharray="6 4" />
+                        <text id="j3-slot-1-t" x="149" y="228" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15.5" font-weight="700" fill="#141414" opacity="0">→ colleague1</text>
+                        <rect id="j3-slot-2" x="42" y="254" width="214" height="40" fill="#F5F5F0" stroke="#767670" stroke-width="2" stroke-dasharray="6 4" />
+                        <text id="j3-slot-2-t" x="149" y="280" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15.5" font-weight="700" fill="#141414" opacity="0">→ colleague2</text>
+                      </g>
+
+                      <g id="j3-c1" opacity="0">
+                        <rect id="j3-c1-rect" class="uml-box" x="438" y="66" width="238" height="116" />
+                        <rect x="438" y="66" width="238" height="32" fill="#141414" />
+                        <text x="557" y="88" text-anchor="middle" font-family="Saira, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">colleague1</text>
+                        <text x="454" y="128" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#141414">ConcreteColleague1</text>
+                        <text x="454" y="158" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="#0B57D0">receiveMessage(msg)</text>
+                      </g>
+
+                      <g id="j3-c2" opacity="0">
+                        <rect id="j3-c2-rect" class="uml-box" x="438" y="256" width="238" height="116" />
+                        <rect x="438" y="256" width="238" height="32" fill="#141414" />
+                        <text x="557" y="278" text-anchor="middle" font-family="Saira, sans-serif" font-size="17" font-weight="800" fill="#FFFFFF">colleague2</text>
+                        <text x="454" y="318" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#141414">ConcreteColleague2</text>
+                        <text x="454" y="348" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="#0B57D0">receiveMessage(msg)</text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="console-box">
+                  <div class="console-box-head">// STDOUT</div>
+                  <div id="j3-out-1" class="console-out-line">&gt; ConcreteColleague1 received: Hello from Colleague1</div>
+                  <div id="j3-out-2" class="console-out-line">&gt; ConcreteColleague2 received: Hello from Colleague2</div>
+                </div>
+              </div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 07 — 3b. ÁP DỤNG THỰC TIỄN (ONLY SLIDE KEEPING FULL TEXT)
+           ================================================================ -->
+      <section id="slide-realworld" data-scene="realworld">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03B &nbsp;|&nbsp; REAL-WORLD APPLICATIONS</div>
+              <h2 class="slide-title">3b. Áp dụng Thực tiễn trong Phần mềm</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="apps-grid">
+              <!-- Card 1: Air Traffic Control -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 01 &nbsp; AIR TRAFFIC CONTROL</div>
+                  <h3 class="app-card-title">Hệ thống điều khiển không lưu</h3>
+                  <p class="app-card-desc">
+                    Đài kiểm soát không lưu đóng vai trò <strong>Mediator</strong>; các máy bay không tự liên lạc trực tiếp
+                    để tránh va chạm mà mọi yêu cầu cất cánh, hạ cánh đều đi qua đài kiểm soát.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p1" d="M 38,38 L 105,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p2" d="M 105,80 L 172,38" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p3" d="M 105,80 L 172,124" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p1" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p2" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p3" r="6" fill="#0B6E4F" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="74" y="58" width="62" height="44" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                      <text x="105" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#141414">TOWER</text>
+                      <rect x="12" y="22" width="52" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="38" y="42" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">FLT 1</text>
+                      <rect x="146" y="22" width="52" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="172" y="42" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">FLT 2</text>
+                      <rect x="146" y="108" width="52" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="172" y="128" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">FLT 3</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 2: Chat Rooms -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 02 &nbsp; SLACK / DISCORD</div>
+                  <h3 class="app-card-title">Phòng chat &amp; Nhắn tin nhóm</h3>
+                  <p class="app-card-desc">
+                    Máy chủ phòng chat (<strong>ChatRoom</strong>) là Mediator nhận tin nhắn từ một người dùng và chuyển tiếp
+                    đến các thành viên khác mà các client không cần kết nối trực tiếp với nhau.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p4" d="M 38,80 L 105,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p5" d="M 105,80 L 172,40" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p6" d="M 105,80 L 172,120" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p4" r="6" fill="#141414" />
+                      <circle class="rw-dot" data-path="rw-p5" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p6" r="6" fill="#0B57D0" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="74" y="56" width="62" height="48" fill="#141414" stroke="#141414" stroke-width="3" />
+                      <text x="105" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#FFFA00">ROOM</text>
+                      <rect x="12" y="64" width="48" height="32" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="36" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">USER A</text>
+                      <rect x="148" y="24" width="50" height="32" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="173" y="45" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">USER B</text>
+                      <rect x="148" y="104" width="50" height="32" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="173" y="125" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">USER C</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 3: UI Dialogs -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 03 &nbsp; UI DIALOGS &amp; FORMS</div>
+                  <h3 class="app-card-title">Form &amp; Hộp thoại giao diện</h3>
+                  <p class="app-card-desc">
+                    Hộp thoại (<strong>Dialog</strong>) đóng vai trò Mediator điều phối nút bấm, checkbox, ô nhập liệu và dropdown
+                    (tích chọn mục tự động bật/tắt hoặc kiểm tra hợp lệ các trường liên quan).
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p7" d="M 42,40 L 105,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p8" d="M 105,80 L 168,40" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p9" d="M 105,80 L 168,122" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p7" r="6" fill="#B84A00" />
+                      <circle class="rw-dot" data-path="rw-p8" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p9" r="6" fill="#0B6E4F" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="70" y="58" width="70" height="44" fill="#0B57D0" stroke="#141414" stroke-width="3" />
+                      <text x="105" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">DIALOG</text>
+                      <rect x="12" y="24" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="40" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#141414">CHECK</text>
+                      <rect x="142" y="24" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="170" y="44" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#141414">INPUT</text>
+                      <rect x="142" y="106" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="170" y="126" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#141414">SUBMIT</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 4: Smart Home & Backend Orchestrator -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 04 &nbsp; SMART HOME &amp; MEDIATR</div>
+                  <h3 class="app-card-title">Nhà thông minh &amp; Điều phối</h3>
+                  <p class="app-card-desc">
+                    Bộ điều khiển trung tâm (<strong>Hub</strong>) hoặc công cụ điều phối backend (như <code>MediatR</code> trong .NET,
+                    <strong>API Orchestrator</strong>) kết nối và điều phối nhiều thiết bị, dịch vụ độc lập.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p10" d="M 40,120 L 105,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p11" d="M 105,80 L 168,38" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p12" d="M 105,80 L 168,120" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p10" r="6" fill="#B3261E" />
+                      <circle class="rw-dot" data-path="rw-p11" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p12" r="6" fill="#0B6E4F" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="74" y="56" width="62" height="48" fill="#0B6E4F" stroke="#141414" stroke-width="3" />
+                      <text x="105" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#FFFA00">HUB</text>
+                      <rect x="12" y="104" width="54" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="39" y="124" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">HEAT</text>
+                      <rect x="142" y="22" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="170" y="42" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">LIGHT</text>
+                      <rect x="142" y="104" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="170" y="124" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">AC</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 08 — 3c. VÍ DỤ CỤ THỂ: SMARTHOMEMANAGER & DEVICES
+           ================================================================ -->
+      <section id="slide-solution" data-scene="solution">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03C &nbsp;|&nbsp; PROBLEM SOLUTION</div>
+              <h2 class="slide-title">3c. Ví dụ cụ thể: SmartHomeManager</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-solution" viewBox="0 0 1500 660">
+                <!-- LAYER 2: Inheritance Arrows (Gray-Filled Heads) + Dotted Ref + Signal Routes -->
+                <g data-layer="2-paths">
+                  <!-- SmartHomeManager -> Manager -->
+                  <path id="sol-inh-mgr" class="uml-arrow" d="M 304,336 L 304,248" opacity="0" />
+                  <polygon id="sol-inh-mgr-h" class="uml-head-inherit" points="292,250 304,230 316,250" opacity="0" />
+
+                  <!-- Device -> Manager dotted reference -->
+                  <path id="sol-ref-m" class="uml-dash-path" d="M 940,152 L 570,152" opacity="0" />
+                  <polygon id="sol-ref-m-h" class="uml-head-inherit" points="572,141 552,152 572,163" opacity="0" />
+
+                  <!-- Light, Heating, AirCondition -> Device -->
+                  <path id="sol-inh-l" class="uml-arrow" d="M 978,308 L 978,234" opacity="0" />
+                  <polygon id="sol-inh-l-h" class="uml-head-inherit" points="966,236 978,216 990,236" opacity="0" />
+
+                  <path id="sol-inh-h" class="uml-arrow" d="M 1270,308 L 1270,234" opacity="0" />
+                  <polygon id="sol-inh-h-h" class="uml-head-inherit" points="1258,236 1270,216 1282,236" opacity="0" />
+
+                  <path id="sol-inh-ac" class="uml-arrow" d="M 1115,468 L 1115,234" opacity="0" />
+                  <polygon id="sol-inh-ac-h" class="uml-head-inherit" points="1103,236 1115,216 1127,236" opacity="0" />
+
+                  <!-- Step 4 Signal Routes: Heating -> SmartHomeManager (RED) -> Light (GREEN) -->
+                  <path id="sol-sig-heat" fill="none" stroke="#B3261E" stroke-width="4" stroke-dasharray="8 8" d="M 1390,398 L 1390,606 L 632,606 L 632,455 L 566,455" opacity="0" />
+                  <polygon id="sol-sig-heat-h" fill="#B3261E" points="570,445 552,455 570,465" opacity="0" />
+
+                  <path id="sol-sig-light" fill="none" stroke="#0B6E4F" stroke-width="4" stroke-dasharray="8 8" d="M 552,492 L 712,492 L 712,352 L 838,352" opacity="0" />
+                  <polygon id="sol-sig-light-h" fill="#0B6E4F" points="834,342 852,352 834,362" opacity="0" />
+
+                  <!-- Inner-to-Inner Motion Guides (Packets strictly UNDER Layer 4 boxes!) -->
+                  <path id="sol-guide-heat" d="M 1290,398 L 1390,398 L 1390,606 L 632,606 L 632,455 L 430,455" fill="none" stroke="none" />
+                  <path id="sol-guide-light" d="M 430,492 L 712,492 L 712,352 L 978,352" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 3: Moving Signal Pills (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                <g data-layer="3-packets">
+                  <g id="sol-pill-heat" opacity="0">
+                    <rect x="-118" y="-20" width="236" height="40" fill="#FDECEC" stroke="#B3261E" stroke-width="3" />
+                    <text x="0" y="6" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#B3261E">signal(heating, "tempUp")</text>
+                  </g>
+                  <g id="sol-pill-light" opacity="0">
+                    <rect x="-124" y="-20" width="248" height="40" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="3" />
+                    <text x="0" y="5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#0B6E4F">signal(light, "warmerLightOn")</text>
+                  </g>
+                </g>
+
+                <!-- LAYER 4: Opaque UML Boxes -->
+                <g data-layer="4-nodes">
+                  <g id="sol-mgr" opacity="0">
+                    <rect class="uml-box" x="56" y="68" width="496" height="162" />
+                    <rect class="uml-stereotype-bg" x="78" y="57" width="114" height="22" />
+                    <text class="uml-stereotype" x="85" y="73">INTERFACE</text>
+                    <text class="uml-title" x="304" y="116" text-anchor="middle">Manager</text>
+                    <line x1="76" y1="136" x2="532" y2="136" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member-muted" x="82" y="168">devices: Device[];</text>
+                    <text class="uml-member" x="82" y="200" style="font-size:16px;">signal(sender: Device, event: string): void;</text>
+                  </g>
+
+                  <g id="sol-shm" opacity="0">
+                    <rect id="sol-shm-rect" class="uml-box" x="56" y="336" width="496" height="248" />
+                    <rect class="uml-stereotype-bg" x="78" y="325" width="74" height="22" />
+                    <text class="uml-stereotype" x="85" y="341">CLASS</text>
+                    <text class="uml-title" x="304" y="384" text-anchor="middle">SmartHomeManager</text>
+                    <line x1="76" y1="404" x2="532" y2="404" stroke="#767670" stroke-width="2" />
+                    <rect id="sol-hl-sig" x="74" y="418" width="460" height="30" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member" x="82" y="438" style="font-size:15.5px;">signal(sender: Device, event: string): void;</text>
+                    <rect id="sol-hl-light" x="74" y="458" width="460" height="30" fill="#E9F7F1" opacity="0" />
+                    <text class="uml-member-muted" x="82" y="478" style="font-size:15.5px;">light(event: string): void;</text>
+                    <text class="uml-member-muted" x="82" y="514" style="font-size:15.5px;">airCondition(event: string): void;</text>
+                    <rect id="sol-hl-heat" x="74" y="530" width="460" height="30" fill="#FDECEC" opacity="0" />
+                    <text class="uml-member-muted" x="82" y="550" style="font-size:15.5px;">heating(event: string): void;</text>
+                  </g>
+
+                  <g id="sol-dev" opacity="0">
+                    <rect class="uml-box" x="940" y="68" width="450" height="148" />
+                    <rect class="uml-stereotype-bg" x="962" y="57" width="114" height="22" />
+                    <text class="uml-stereotype" x="969" y="73">INTERFACE</text>
+                    <text class="uml-title" x="1165" y="116" text-anchor="middle">Device</text>
+                    <line x1="960" y1="136" x2="1370" y2="136" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="1165" y="176" text-anchor="middle">manager: Manager;</text>
+                  </g>
+
+                  <!-- Concrete Devices: Light (green), Heating (red), AirCondition (blue) -->
+                  <g id="sol-light" opacity="0">
+                    <rect id="sol-light-rect" x="854" y="308" width="248" height="90" fill="#FFFFFF" stroke="#0B6E4F" stroke-width="3.5" />
+                    <rect class="uml-stereotype-bg" x="872" y="297" width="74" height="22" />
+                    <text class="uml-stereotype" x="879" y="313">CLASS</text>
+                    <text class="uml-title" x="948" y="366" text-anchor="middle">Light</text>
+                    <!-- Crisp Edison vector bulb icon -->
+                    <g transform="translate(1046, 353)">
+                      <path d="M -10,1 A 13,13 0 1,1 10,1 C 7.5,4.5 6.5,7.5 6.5,12 L -6.5,12 C -6.5,7.5 -7.5,4.5 -10,1 Z" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="2.8" stroke-linejoin="round" />
+                      <path d="M -2.5,12 L -3,-2 L 0,-5.5 L 3,-2 L 2.5,12" fill="none" stroke="#0B6E4F" stroke-width="1.8" />
+                      <rect x="-6" y="12" width="12" height="8" fill="#FFFFFF" stroke="#0B6E4F" stroke-width="2.4" />
+                      <line x1="-6" y1="16" x2="6" y2="16" stroke="#0B6E4F" stroke-width="2" />
+                      <polygon points="-3.5,20 -2,23 2,23 3.5,20" fill="#0B6E4F" />
+                      <path d="M 0,-24 L 0,-29 M -14,-18 L -18,-22 M 14,-18 L 18,-22" stroke="#0B6E4F" stroke-width="2.4" stroke-linecap="square" />
+                    </g>
+                  </g>
+
+                  <g id="sol-heat" opacity="0">
+                    <rect id="sol-heat-rect" x="1146" y="308" width="268" height="90" fill="#FFFFFF" stroke="#B3261E" stroke-width="3.5" />
+                    <rect class="uml-stereotype-bg" x="1164" y="297" width="74" height="22" />
+                    <text class="uml-stereotype" x="1171" y="313">CLASS</text>
+                    <text class="uml-title" x="1248" y="366" text-anchor="middle">Heating</text>
+                    <!-- Small vector house/sun icon -->
+                    <polygon points="1364,332 1344,350 1348,350 1348,370 1380,370 1380,350 1384,350" fill="none" stroke="#B3261E" stroke-width="2.8" />
+                  </g>
+
+                  <g id="sol-ac" opacity="0">
+                    <rect id="sol-ac-rect" x="920" y="468" width="390" height="90" fill="#FFFFFF" stroke="#0B57D0" stroke-width="3.5" />
+                    <rect class="uml-stereotype-bg" x="940" y="457" width="74" height="22" />
+                    <text class="uml-stereotype" x="947" y="473">CLASS</text>
+                    <text class="uml-title" x="1080" y="526" text-anchor="middle">AirCondition</text>
+                    <!-- Small vector AC icon -->
+                    <rect x="1220" y="496" width="54" height="26" fill="none" stroke="#0B57D0" stroke-width="3" />
+                    <line x1="1228" y1="510" x2="1266" y2="510" stroke="#0B57D0" stroke-width="2.5" />
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 09 — 4. ƯU VÀ NHƯỢC ĐIỂM (2 PROS + 4 CONS DOCK + CARD ZOOM)
+           ================================================================ -->
+      <section id="slide-proscons" data-scene="proscons">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>04 &nbsp;|&nbsp; ADVANTAGES AND DISADVANTAGES</div>
+              <h2 class="slide-title">4. <span style="color:var(--ef-pro);">Ưu điểm</span> &amp; <span style="color:var(--ef-danger);">Nhược điểm</span></h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">04 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div id="pc-layout" class="proscons-layout">
+              <aside class="dock-col dock-col--pro">
+                <div class="dock-col-head"><span>[+] ƯU ĐIỂM</span><span id="pc-pro-cnt">0/2</span></div>
+                <div id="pc-slot-0" class="dock-slot" data-topic="0"><span class="dock-slot-empty">01 // CHỜ</span></div>
+                <div id="pc-slot-1" class="dock-slot" data-topic="1"><span class="dock-slot-empty">02 // CHỜ</span></div>
+              </aside>
+
+              <main id="pc-main-card" class="main-stage-card">
+                <div class="stage-card-header">
+                  <h3 id="pc-title" class="stage-card-title">Tách biệt &amp; Điều khiển tập trung</h3>
+                  <span id="pc-en-badge" class="stage-card-en is-pro">[+] DECOUPLING &amp; CONTROL</span>
+                </div>
+                <div id="pc-svg-host" class="stage-svg-box"></div>
+              </main>
+
+              <aside class="dock-col dock-col--con">
+                <div class="dock-col-head"><span>[!] NHƯỢC ĐIỂM</span><span id="pc-con-cnt">0/4</span></div>
+                <div id="pc-slot-2" class="dock-slot" data-topic="2"><span class="dock-slot-empty">01 // CHỜ</span></div>
+                <div id="pc-slot-3" class="dock-slot" data-topic="3"><span class="dock-slot-empty">02 // CHỜ</span></div>
+                <div id="pc-slot-4" class="dock-slot" data-topic="4"><span class="dock-slot-empty">03 // CHỜ</span></div>
+                <div id="pc-slot-5" class="dock-slot" data-topic="5"><span class="dock-slot-empty">04 // CHỜ</span></div>
+              </aside>
+
+              <div id="pc-flyer" class="dock-flyer" aria-hidden="true"></div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+            <span class="fragment anim-trigger" data-step="5"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 10 — PURE THANK YOU CLOSING SLIDE (No.07)
+           ================================================================ -->
+      <section id="slide-thanks" data-scene="thanks">
+        <div class="slide-shell thanks-shell">
+          <div class="cover-top">
+            <div class="ef-eyebrow"><span class="slash">//</span>END OF PRESENTATION</div>
+            <div class="ef-tag ef-tag--signal">No.07 // MEDIATOR</div>
+          </div>
+
+          <div class="thanks-center">
+            <svg class="cover-kinetic-svg" viewBox="0 0 1520 760" preserveAspectRatio="xMidYMid slice">
+              <circle class="th-ring" cx="760" cy="380" r="300" fill="none" stroke="#141414" stroke-width="2.5" stroke-dasharray="16 14" opacity="0.35" />
+              <circle class="th-ring-2" cx="760" cy="380" r="225" fill="none" stroke="#767670" stroke-width="2" opacity="0.35" />
+              <path class="th-draw" d="M 180,140 L 280,140 M 180,140 L 180,240" fill="none" stroke="#141414" stroke-width="3.5" />
+              <path class="th-draw" d="M 1340,620 L 1240,620 M 1340,620 L 1340,520" fill="none" stroke="#141414" stroke-width="3.5" />
+            </svg>
+
+            <h2 id="thanks-en" class="thanks-en" aria-label="THANK YOU">
+              <span class="th-char">T</span><span class="th-char">H</span><span class="th-char">A</span><span class="th-char">N</span><span class="th-char">K</span><span class="th-char">&nbsp;</span><span class="th-char">Y</span><span class="th-char">O</span><span class="th-char">U</span>
+            </h2>
+            <div class="thanks-vi th-fade">Cảm ơn đã lắng nghe!</div>
+            <div class="thanks-sub th-fade">// Q&amp;A &nbsp;|&nbsp; MEDIATOR DESIGN PATTERN</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

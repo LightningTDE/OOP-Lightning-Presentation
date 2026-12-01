@@ -1,0 +1,20 @@
+{
+  "name": "visitor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5175 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4175"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.9",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "animejs": "^4.5.0",
+    "reveal.js": "^6.0.2"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

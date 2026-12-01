@@ -1,0 +1,62 @@
+/* ==========================================================================
+   ENDFIELD UI LIGHT — PROJECTOR-HARDENED DESIGN TOKENS
+   Variant: Projector Standard (yellow #FFFA00 / neutral-projector #E9E9E4 /
+            standard cut / subtle hatch / roomy projector scale / mechanical motion)
+   Verified for WCAG 2.2 AA/AAA contrast on bright/blurry classroom projectors.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Saira';
+  src: url('../fonts/Saira.ttf') format('truetype');
+  font-weight: 100 900;
+  font-stretch: ultra-condensed expanded;
+  font-display: swap;
+}
+
+:root {
+  /* === Core Endfield Light Surfaces (Projector-separated) === */
+  --ef-paper: #E9E9E4;
+  --ef-panel: #FFFFFF;
+  --ef-panel-muted: #F5F5F0;
+  --ef-chip: #DCDCD6;
+  --ef-ink: #141414;
+  --ef-ink-2: #3A3A3A;
+  --ef-rule: #767670;
+
+  /* === Signal & Semantic Accents (High-contrast projector-safe) === */
+  --ef-signal: #FFFA00;        /* Fill ONLY with --ef-on-signal ink + dark border */
+  --ef-on-signal: #141414;     /* 16.7:1 on #FFFA00 */
+  --ef-tag-bg: #141414;
+  --ef-tag-fg: #FFFFFF;
+  --ef-danger: #B3261E;        /* 6.5:1 on #FFFFFF — Disadvantage / Alert / Stop */
+  --ef-danger-soft: #FDECEC;
+  --ef-pro: #0B6E4F;           /* 6.2:1 on #FFFFFF — Advantage / Active Sync */
+  --ef-pro-soft: #E9F7F1;
+
+  /* === Endfield Constant Strip & Console === */
+  --ef-cmd-bg: #141414;
+  --ef-cmd-fg: #F4F4F2;
+  --ef-tri-a: #FF00F0;
+  --ef-tri-b: #FFFA00;
+  --ef-tri-c: #00FFA2;
+
+  /* === Typography (Vietnamese + Wide Geometric Latin) === */
+  --ef-font-ui: 'Saira', 'Be Vietnam Pro', sans-serif;
+  --ef-font-text: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+  --ef-font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* === Projector Type Scale (Designed for 1600x900 logical Reveal stage) === */
+  --ef-t-eyebrow: 17px;
+  --ef-t-body: 24px;
+  --ef-t-h1: 44px;
+
+  /* === Endfield Mechanical Easing === */
+  --ef-mech: cubic-bezier(0.7, 0, 0.2, 1);
+
+  /* === Danger Hatch Pattern === */
+  --ef-hatch-danger: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    rgba(179, 38, 30, 0.18) 6px 8px
+  );
+}

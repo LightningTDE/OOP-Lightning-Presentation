@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visitor Pattern — Interactive Presentation (Endfield UI Light)</title>
+</head>
+<body>
+  <div class="ef-tri-strip" aria-hidden="true"></div>
+
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ================================================================
+           SLIDE 00 — MINIMAL SHOWCASE COVER + ANIMEJS.COM STARTUP (No.08)
+           ================================================================ -->
+      <section id="slide-cover" data-scene="cover">
+        <div class="slide-shell cover-shell">
+          <div class="cover-top">
+            <div class="ef-eyebrow"><span class="slash">//</span>BEHAVIORAL DESIGN PATTERN</div>
+            <div class="ef-tag ef-tag--signal">No.08 // VISITOR</div>
+          </div>
+
+          <div class="cover-stage">
+            <svg id="cover-kinetic-svg" class="cover-kinetic-svg" viewBox="0 0 1520 760" preserveAspectRatio="xMidYMid slice">
+              <!-- LAYER 1: Frame & Concentric Radar Rings -->
+              <g data-layer="1-bg">
+                <path class="k-draw" d="M 960,95 L 1460,95 L 1460,595 L 960,595 Z" fill="none" stroke="#141414" stroke-width="2.5" />
+                <path class="k-draw" d="M 1010,145 L 1410,145 L 1410,545 L 1010,545 Z" fill="none" stroke="#767670" stroke-width="2" stroke-dasharray="10 8" />
+                <circle class="k-ring" cx="1210" cy="345" r="215" fill="none" stroke="#141414" stroke-width="2.5" stroke-dasharray="18 14" opacity="0.45" />
+                <circle class="k-ring-2" cx="1210" cy="345" r="152" fill="none" stroke="#767670" stroke-width="2" stroke-dasharray="6 10" opacity="0.55" />
+                <g id="cover-bars"></g>
+              </g>
+
+              <!-- LAYER 2: Hierarchy Branches & Visitor Traversal Orbit -->
+              <g data-layer="2-paths">
+                <path class="k-draw" d="M 1210,185 L 1210,272" fill="none" stroke="#141414" stroke-width="3" />
+                <path class="k-draw" d="M 1070,272 L 1350,272" fill="none" stroke="#141414" stroke-width="3" />
+                <path class="k-draw" d="M 1070,272 L 1070,348 M 1210,272 L 1210,348 M 1350,272 L 1350,348" fill="none" stroke="#141414" stroke-width="3" />
+                <path id="k-visit-track" class="k-draw" d="M 1070,468 L 1070,382 L 1210,382 L 1350,382 L 1350,468 Z" fill="none" stroke="#0B57D0" stroke-width="3" stroke-dasharray="8 8" />
+              </g>
+
+              <!-- LAYER 4: BaseElement -> 3 Element Nodes -->
+              <g data-layer="4-nodes">
+                <g class="k-core" opacity="0">
+                  <rect x="1126" y="138" width="168" height="48" fill="#141414" stroke="#141414" stroke-width="3" />
+                  <text x="1210" y="169" text-anchor="middle" font-family="Saira, sans-serif" font-size="16" font-weight="800" fill="#FFFA00" letter-spacing="1.5">ELEMENT</text>
+                </g>
+                <rect class="k-node" x="1034" y="346" width="72" height="46" fill="#FFFFFF" stroke="#141414" stroke-width="3" opacity="0" />
+                <rect class="k-node" x="1174" y="346" width="72" height="46" fill="#FFFFFF" stroke="#141414" stroke-width="3" opacity="0" />
+                <rect class="k-node" x="1314" y="346" width="72" height="46" fill="#FFFFFF" stroke="#141414" stroke-width="3" opacity="0" />
+                <text class="k-node" x="1070" y="375" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414" opacity="0">E1</text>
+                <text class="k-node" x="1210" y="375" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414" opacity="0">E2</text>
+                <text class="k-node" x="1350" y="375" text-anchor="middle" font-family="Saira, sans-serif" font-size="15" font-weight="800" fill="#141414" opacity="0">E3</text>
+              </g>
+
+              <!-- LAYER 5: Roving Visitor Beacon -->
+              <g data-layer="5-overlays">
+                <g id="k-visitor-beacon" opacity="0">
+                  <rect x="-46" y="-16" width="92" height="32" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                  <text x="0" y="6" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#141414">VISITOR</text>
+                </g>
+              </g>
+            </svg>
+
+            <div class="cover-title-block">
+              <div class="ef-eyebrow cover-sub-anim"><span class="slash">//</span>BEHAVIORAL &nbsp;·&nbsp; DOUBLE DISPATCH</div>
+              <h1 class="cover-wordmark" aria-label="VISITOR">
+                <span class="cover-char">V</span><span class="cover-char">I</span><span class="cover-char">S</span><span class="cover-char">I</span><span class="cover-char">T</span><span class="cover-char">O</span><span class="cover-char">R</span>
+              </h1>
+              <div class="cover-wordmark-hollow cover-sub-anim">DESIGN PATTERN</div>
+              <div class="cover-accent-rule cover-bar-anim"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 01 — 1. ĐẶT RA VẤN ĐỀ (STRATEGY GAME UNITS & ENCAPSULATED ACTIONS)
+           ================================================================ -->
+      <section id="slide-problem" data-scene="problem">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>01 &nbsp;|&nbsp; PROBLEM DESCRIPTION</div>
+              <h2 class="slide-title">1. Đặt ra vấn đề</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">01 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-problem" viewBox="0 0 1500 680">
+                <!-- LAYER 1: Corner Brackets & Dotted Separation Line -->
+                <g data-layer="1-bg">
+                  <path d="M 32,32 L 32,92 M 32,32 L 92,32" stroke="#767670" stroke-width="2" fill="none" />
+                  <path d="M 1468,648 L 1468,588 M 1468,648 L 1408,648" stroke="#767670" stroke-width="2" fill="none" />
+                </g>
+
+                <g data-layer="2-paths">
+                  <path id="v1-divider" d="M 100,390 L 1400,390" fill="none" stroke="#141414" stroke-width="4.5" stroke-dasharray="10 10" opacity="0" />
+                </g>
+
+                <!-- LAYER 4: Units Row (Top) + Encapsulated Actions Row (Bottom) -->
+                <g data-layer="4-nodes">
+                  <g id="v1-units-row" transform="translate(0, 105)">
+                    <!-- Unit 1: Cavalry -->
+                    <g id="v1-u-cav" transform="translate(410, 210)">
+                      <rect x="-130" y="-128" width="260" height="256" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                      <rect x="-120" y="-118" width="240" height="170" fill="#F5F5F0" stroke="#767670" stroke-width="1.8" />
+                      <!-- Defend blue shield glow overlay (Step 0) -->
+                      <path class="v1-shield-fx" d="M 0,-96 L 58,-72 L 50,-4 C 44,24 22,40 0,48 C -22,40 -44,24 -50,-4 L -58,-72 Z" fill="#0B57D0" opacity="0" />
+                      <!-- Cavalry Crest Icon: Knight Helmet + Diagonal Lance + Banner -->
+                      <g transform="translate(0, -34)">
+                        <line x1="-56" y1="42" x2="62" y2="-56" stroke="#141414" stroke-width="5" stroke-linecap="square" />
+                        <polygon points="50,-46 72,-64 64,-38" fill="#B3261E" />
+                        <polygon points="22,-22 50,-34 38,-6" fill="#FFFA00" stroke="#141414" stroke-width="2.5" />
+                        <path d="M -32,36 L -32,-10 C -32,-34 -14,-48 6,-48 C 24,-48 36,-34 36,-10 L 36,36 Z" fill="#FFFFFF" stroke="#141414" stroke-width="3.8" />
+                        <path d="M -22,-8 L 26,-8 L 22,6 L -18,6 Z" fill="#141414" />
+                        <line x1="2" y1="-8" x2="2" y2="34" stroke="#141414" stroke-width="3" />
+                      </g>
+                      <text x="0" y="88" text-anchor="middle" class="uml-title" style="font-size:27px;">Cavalry</text>
+                      <text class="v1-unit-sub" x="0" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700" fill="#B3261E" opacity="0"></text>
+                    </g>
+
+                    <!-- Unit 2: Archer -->
+                    <g id="v1-u-arc" transform="translate(750, 210)">
+                      <rect x="-130" y="-128" width="260" height="256" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                      <rect x="-120" y="-118" width="240" height="170" fill="#F5F5F0" stroke="#767670" stroke-width="1.8" />
+                      <path class="v1-shield-fx" d="M 0,-96 L 58,-72 L 50,-4 C 44,24 22,40 0,48 C -22,40 -44,24 -50,-4 L -58,-72 Z" fill="#0B57D0" opacity="0" />
+                      <!-- Archer Bow & Drawn Arrow Icon -->
+                      <g transform="translate(0, -34)">
+                        <path d="M -18,-56 C 36,-38 36,38 -18,56" fill="none" stroke="#141414" stroke-width="5.5" stroke-linecap="square" />
+                        <line x1="-18" y1="-56" x2="-46" y2="0" stroke="#767670" stroke-width="2.5" />
+                        <line x1="-46" y1="0" x2="-18" y2="56" stroke="#767670" stroke-width="2.5" />
+                        <line x1="-46" y1="0" x2="54" y2="0" stroke="#0B6E4F" stroke-width="4.5" />
+                        <polygon points="46,-11 68,0 46,11" fill="#0B6E4F" />
+                        <path d="M -46,0 L -56,-9 M -46,0 L -56,9" stroke="#141414" stroke-width="3.2" />
+                      </g>
+                      <text x="0" y="88" text-anchor="middle" class="uml-title" style="font-size:27px;">Archer</text>
+                      <text class="v1-unit-sub" x="0" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700" fill="#B3261E" opacity="0"></text>
+                    </g>
+
+                    <!-- Unit 3: Spearman -->
+                    <g id="v1-u-spe" transform="translate(1090, 210)">
+                      <rect x="-130" y="-128" width="260" height="256" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                      <rect x="-120" y="-118" width="240" height="170" fill="#F5F5F0" stroke="#767670" stroke-width="1.8" />
+                      <path class="v1-shield-fx" d="M 0,-96 L 58,-72 L 50,-4 C 44,24 22,40 0,48 C -22,40 -44,24 -50,-4 L -58,-72 Z" fill="#0B57D0" opacity="0" />
+                      <!-- Spearman Crossed Halberd/Spear & Round Shield Icon -->
+                      <g transform="translate(0, -34)">
+                        <line x1="-54" y1="48" x2="46" y2="-52" stroke="#141414" stroke-width="5" />
+                        <polygon points="36,-54 62,-64 52,-38" fill="#141414" />
+                        <circle cx="-12" cy="8" r="34" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                        <circle cx="-12" cy="8" r="22" fill="#FFFA00" stroke="#141414" stroke-width="2.5" />
+                        <circle cx="-12" cy="8" r="7" fill="#141414" />
+                      </g>
+                      <text x="0" y="88" text-anchor="middle" class="uml-title" style="font-size:27px;">Spearman</text>
+                      <text class="v1-unit-sub" x="0" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="18" font-weight="700" fill="#B3261E" opacity="0"></text>
+                    </g>
+
+                    <!-- Unit 4: Battleship (Added seamlessly in Step 2!) -->
+                    <g id="v1-u-bat" transform="translate(1265, 210)" opacity="0">
+                      <rect x="-130" y="-128" width="260" height="256" fill="#EBF2FF" stroke="#0B57D0" stroke-width="4.5" />
+                      <rect x="-120" y="-118" width="240" height="170" fill="#FFFFFF" stroke="#0B57D0" stroke-width="2" />
+                      <!-- Battleship Sail & Hull Icon -->
+                      <g transform="translate(0, -32)">
+                        <line x1="0" y1="-54" x2="0" y2="26" stroke="#141414" stroke-width="4.5" />
+                        <polygon points="4,-50 48,-18 4,-14" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                        <polygon points="-4,-44 -40,-8 -4,-6" fill="#EBF2FF" stroke="#0B57D0" stroke-width="3" />
+                        <polygon points="-58,18 58,18 42,44 -42,44" fill="#0B57D0" stroke="#141414" stroke-width="3.5" />
+                        <path d="M -62,52 Q -32,44 0,52 T 62,52" fill="none" stroke="#0B57D0" stroke-width="3.5" />
+                      </g>
+                      <text x="0" y="88" text-anchor="middle" class="uml-title" style="font-size:26px; fill:#0B57D0;">Battleship</text>
+                      <text x="0" y="114" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#0B57D0">+ NEW UNIT</text>
+                    </g>
+                  </g>
+
+                  <!-- Encapsulated Actions Row (Bottom) -->
+                  <g id="v1-actions-row" opacity="0">
+                    <!-- Action 1: ATTACK -->
+                    <g id="v1-a-atk" transform="translate(350, 525)">
+                      <rect x="-148" y="-68" width="296" height="136" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                      <path d="M -88,-42 L 88,42 M 88,-42 L -88,42" stroke="#FDECEC" stroke-width="14" />
+                      <text x="0" y="12" text-anchor="middle" class="uml-title" style="font-size:36px; letter-spacing:2px;">ATTACK</text>
+                      <g class="v1-lock" transform="translate(148, -68)" opacity="0">
+                        <rect x="-16" y="-6" width="32" height="25" fill="#B3261E" stroke="#141414" stroke-width="2.5" />
+                        <path d="M -9,-6 L -9,-15 A 9,9 0 0,1 9,-15 L 9,-6" fill="none" stroke="#B3261E" stroke-width="4" />
+                        <circle cx="0" cy="6.5" r="3" fill="#FFFFFF" />
+                      </g>
+                    </g>
+
+                    <!-- Action 2: DEFEND -->
+                    <g id="v1-a-def" transform="translate(750, 525)">
+                      <rect x="-148" y="-68" width="296" height="136" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                      <path d="M 0,-50 L 42,-34 L 36,10 C 32,28 16,40 0,46 C -16,40 -32,28 -36,10 L -42,-34 Z" fill="#EBF2FF" />
+                      <text x="0" y="12" text-anchor="middle" class="uml-title" style="font-size:36px; letter-spacing:2px;">DEFEND</text>
+                      <g class="v1-lock" transform="translate(148, -68)" opacity="0">
+                        <rect x="-16" y="-6" width="32" height="25" fill="#B3261E" stroke="#141414" stroke-width="2.5" />
+                        <path d="M -9,-6 L -9,-15 A 9,9 0 0,1 9,-15 L 9,-6" fill="none" stroke="#B3261E" stroke-width="4" />
+                        <circle cx="0" cy="6.5" r="3" fill="#FFFFFF" />
+                      </g>
+                    </g>
+
+                    <!-- Action 3: MOVE -->
+                    <g id="v1-a-mov" transform="translate(1150, 525)">
+                      <rect x="-148" y="-68" width="296" height="136" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                      <path d="M -68,-26 L -34,0 L -68,26 M 34,-26 L 68,0 L 34,26" fill="none" stroke="#E9E9E4" stroke-width="10" />
+                      <text x="0" y="12" text-anchor="middle" class="uml-title" style="font-size:36px; letter-spacing:2px;">MOVE</text>
+                      <g class="v1-lock" transform="translate(148, -68)" opacity="0">
+                        <rect x="-16" y="-6" width="32" height="25" fill="#B3261E" stroke="#141414" stroke-width="2.5" />
+                        <path d="M -9,-6 L -9,-15 A 9,9 0 0,1 9,-15 L 9,-6" fill="none" stroke="#B3261E" stroke-width="4" />
+                        <circle cx="0" cy="6.5" r="3" fill="#FFFFFF" />
+                      </g>
+                    </g>
+
+                    <!-- Action 4: SPEED UP (Added seamlessly in Step 2!) -->
+                    <g id="v1-a-spd" transform="translate(1265, 525)" opacity="0">
+                      <rect x="-148" y="-68" width="296" height="136" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="4.5" />
+                      <path d="M -36,24 L 0,-24 L 36,24 M -36,46 L 0,-2 L 36,46" fill="none" stroke="#BFEAD8" stroke-width="10" />
+                      <text x="0" y="12" text-anchor="middle" class="uml-title" style="font-size:34px; letter-spacing:1.5px; fill:#0B6E4F;">SPEED UP</text>
+                      <g class="v1-lock" transform="translate(148, -68)" opacity="0">
+                        <rect x="-16" y="-6" width="32" height="25" fill="#B3261E" stroke="#141414" stroke-width="2.5" />
+                        <path d="M -9,-6 L -9,-15 A 9,9 0 0,1 9,-15 L 9,-6" fill="none" stroke="#B3261E" stroke-width="4" />
+                        <circle cx="0" cy="6.5" r="3" fill="#FFFFFF" />
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- LAYER 5: Top Centered Status Banner -->
+                <g data-layer="5-overlays">
+                  <g transform="translate(750, 44)">
+                    <g id="v1-banner" opacity="0">
+                      <rect x="-310" y="-22" width="620" height="44" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                      <text id="v1-banner-txt" x="0" y="8" text-anchor="middle" font-family="Saira, sans-serif" font-size="21" font-weight="800" fill="#141414">LOGIC ĐÓNG GÓI RIÊNG // KHÔNG SỬA LỚP UNIT</text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 02 — 2a. ĐỊNH NGHĨA (ELEMENT HIERARCHY SEPARATED FROM VISITORS)
+           ================================================================ -->
+      <section id="slide-concept" data-scene="concept">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>02A &nbsp;|&nbsp; DESIGN PATTERN CONCEPT</div>
+              <h2 class="slide-title">2a. Định nghĩa</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">02 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-concept" viewBox="0 0 1500 680">
+                <g data-layer="1-bg">
+                  <path d="M 32,32 L 32,92 M 32,32 L 92,32" stroke="#767670" stroke-width="2" fill="none" />
+                  <path d="M 1468,648 L 1468,588 M 1468,648 L 1408,648" stroke="#767670" stroke-width="2" fill="none" />
+                </g>
+
+                <!-- LAYER 2: Step 0 Action Arrows, Step 1 Dotted Separator, Step 2 Inheritance Arrows -->
+                <g data-layer="2-paths">
+                  <!-- Step 0: Action1/2/3 -> Element1 -->
+                  <path id="vc-al-1" class="uml-arrow" d="M 370,456 L 370,356 L 690,356 L 690,318" opacity="0" />
+                  <polygon id="vc-al-1h" fill="#141414" points="680,322 690,304 700,322" opacity="0" />
+
+                  <path id="vc-al-2" class="uml-arrow" d="M 750,456 L 750,318" opacity="0" />
+                  <polygon id="vc-al-2h" fill="#141414" points="740,322 750,304 760,322" opacity="0" />
+
+                  <path id="vc-al-3" class="uml-arrow" d="M 1130,456 L 1130,356 L 810,356 L 810,318" opacity="0" />
+                  <polygon id="vc-al-3h" fill="#141414" points="800,322 810,304 820,322" opacity="0" />
+
+                  <!-- Step 1: Dotted Separation Line -->
+                  <path id="vc-sep-line" d="M 150,378 L 1350,378" fill="none" stroke="#141414" stroke-width="4.5" stroke-dasharray="9 11" opacity="0" />
+
+                  <!-- Step 2: Element1/2/3 -> BaseElement Inheritance Arrows (Gray-filled heads) -->
+                  <path id="vc-inh-1" class="uml-arrow" d="M 370,214 L 370,174 L 680,174 L 680,148" opacity="0" />
+                  <polygon id="vc-inh-1h" class="uml-head-inherit" points="668,150 680,130 692,150" opacity="0" />
+
+                  <path id="vc-inh-2" class="uml-arrow" d="M 750,214 L 750,148" opacity="0" />
+                  <polygon id="vc-inh-2h" class="uml-head-inherit" points="738,150 750,130 762,150" opacity="0" />
+
+                  <path id="vc-inh-3" class="uml-arrow" d="M 1130,214 L 1130,174 L 820,174 L 820,148" opacity="0" />
+                  <polygon id="vc-inh-3h" class="uml-head-inherit" points="808,150 820,130 832,150" opacity="0" />
+                </g>
+
+                <!-- LAYER 4: Elements + Encapsulated Visitor Capsules -->
+                <g data-layer="4-nodes">
+                  <!-- BaseElement (Step 2) -->
+                  <g id="vc-base" transform="translate(750, 84)" opacity="0">
+                    <rect x="-150" y="-44" width="300" height="88" fill="#141414" stroke="#141414" stroke-width="4" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:32px; fill:#FFFA00;">BaseElement</text>
+                  </g>
+
+                  <!-- Element1 (Starts centered at 750, slides to 370 in Step 2!) -->
+                  <g id="vc-el1" transform="translate(750, 260)">
+                    <rect x="-132" y="-44" width="264" height="88" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:30px;">Element1</text>
+                  </g>
+
+                  <!-- Element2 & Element3 (Step 2) -->
+                  <g id="vc-el2" transform="translate(750, 260)" opacity="0">
+                    <rect x="-132" y="-44" width="264" height="88" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:30px;">Element2</text>
+                  </g>
+                  <g id="vc-el3" transform="translate(1130, 260)" opacity="0">
+                    <rect x="-132" y="-44" width="264" height="88" fill="#FFFFFF" stroke="#141414" stroke-width="4" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:30px;">Element3</text>
+                  </g>
+
+                  <!-- Blue Visitor Capsules (Step 1 — outer transform isolated from Anime.js scale!) -->
+                  <g transform="translate(370, 514)">
+                    <g class="vc-vis-cap" opacity="0">
+                      <rect x="-152" y="-76" width="304" height="156" fill="#EBF2FF" stroke="#0B57D0" stroke-width="4.5" />
+                      <text x="0" y="64" text-anchor="middle" font-family="Saira, sans-serif" font-size="22" font-weight="800" letter-spacing="1.5" fill="#0B57D0">visitor</text>
+                    </g>
+                  </g>
+                  <g transform="translate(750, 514)">
+                    <g class="vc-vis-cap" opacity="0">
+                      <rect x="-152" y="-76" width="304" height="156" fill="#EBF2FF" stroke="#0B57D0" stroke-width="4.5" />
+                      <text x="0" y="64" text-anchor="middle" font-family="Saira, sans-serif" font-size="22" font-weight="800" letter-spacing="1.5" fill="#0B57D0">visitor</text>
+                    </g>
+                  </g>
+                  <g transform="translate(1130, 514)">
+                    <g class="vc-vis-cap" opacity="0">
+                      <rect x="-152" y="-76" width="304" height="156" fill="#EBF2FF" stroke="#0B57D0" stroke-width="4.5" />
+                      <text x="0" y="64" text-anchor="middle" font-family="Saira, sans-serif" font-size="22" font-weight="800" letter-spacing="1.5" fill="#0B57D0">visitor</text>
+                    </g>
+                  </g>
+
+                  <!-- Action1, Action2, Action3 Cards -->
+                  <g class="vc-act-card" transform="translate(370, 496)">
+                    <rect x="-112" y="-38" width="224" height="76" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:27px;">Action1</text>
+                  </g>
+                  <g class="vc-act-card" transform="translate(750, 496)">
+                    <rect x="-112" y="-38" width="224" height="76" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:27px;">Action2</text>
+                  </g>
+                  <g class="vc-act-card" transform="translate(1130, 496)">
+                    <rect x="-112" y="-38" width="224" height="76" fill="#FFFFFF" stroke="#141414" stroke-width="3.5" />
+                    <text x="0" y="10" text-anchor="middle" class="uml-title" style="font-size:27px;">Action3</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 03 — 2b. CẤU TRÚC MẪU THIẾT KẾ (4 ACTORS FORMAL DEFINITION)
+           ================================================================ -->
+      <section id="slide-structure" data-scene="structure">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>02B &nbsp;|&nbsp; FORMAL DEFINITION</div>
+              <h2 class="slide-title">2b. Cấu trúc mẫu thiết kế</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">02 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-structure" viewBox="0 0 1500 660">
+                <!-- LAYER 1: Dashed Placeholder Silhouettes (Video 01:40!) -->
+                <g data-layer="1-bg">
+                  <rect id="f-ph-vis" class="uml-box-dashed" x="62" y="54" width="600" height="156" />
+                  <rect id="f-ph-cv1" class="uml-box-dashed" x="62" y="294" width="600" height="148" />
+                  <rect id="f-ph-cv2" class="uml-box-dashed" x="62" y="476" width="600" height="136" />
+                  <rect id="f-ph-el" class="uml-box-dashed" x="920" y="54" width="510" height="156" />
+                  <rect id="f-ph-ce1" class="uml-box-dashed" x="920" y="294" width="510" height="122" />
+                  <rect id="f-ph-ce2" class="uml-box-dashed" x="920" y="476" width="510" height="122" />
+                </g>
+
+                <!-- LAYER 2: Inheritance Arrows (Gray Heads) + Double Dispatch Call Route -->
+                <g data-layer="2-paths">
+                  <!-- ConcreteVisitor1 -> Visitor -->
+                  <path id="f-inh-cv1" class="uml-arrow" d="M 240,294 L 240,228" opacity="0" />
+                  <polygon id="f-inh-cv1-h" class="uml-head-inherit" points="228,230 240,210 252,230" opacity="0" />
+
+                  <!-- ConcreteVisitor2 -> Visitor (routed cleanly via left margin to Visitor) -->
+                  <path id="f-inh-cv2" class="uml-arrow" d="M 62,544 L 30,544 L 30,132 L 46,132" opacity="0" />
+                  <polygon id="f-inh-cv2-h" class="uml-head-inherit" points="42,120 62,132 42,144" opacity="0" />
+
+                  <!-- ConcreteElement1 -> Element -->
+                  <path id="f-inh-ce1" class="uml-arrow" d="M 1175,294 L 1175,228" opacity="0" />
+                  <polygon id="f-inh-ce1-h" class="uml-head-inherit" points="1163,230 1175,210 1187,230" opacity="0" />
+
+                  <!-- ConcreteElement2 -> Element (routed cleanly via right margin to Element) -->
+                  <path id="f-inh-ce2" class="uml-arrow" d="M 1430,537 L 1466,537 L 1466,132 L 1448,132" opacity="0" />
+                  <polygon id="f-inh-ce2-h" class="uml-head-inherit" points="1450,120 1430,132 1450,144" opacity="0" />
+
+                  <!-- Step 4: ConcreteElement1.accept(v) -> ConcreteVisitor1.visitConcreteElement1(this) -->
+                  <path id="f-sig-call" fill="none" stroke="#0B57D0" stroke-width="4" stroke-dasharray="8 8" d="M 920,368 L 678,368" opacity="0" />
+                  <polygon id="f-sig-call-h" fill="#0B57D0" points="682,358 662,368 682,378" opacity="0" />
+                  <path id="f-guide-call" d="M 1030,368 L 540,368" fill="none" stroke="none" />
+                </g>
+
+                <!-- LAYER 3: Moving Dispatch Pill (STRICTLY UNDER Layer 4 Opaque Boxes!) -->
+                <g data-layer="3-packets">
+                  <g id="f-pill-call" opacity="0">
+                    <rect x="-102" y="-20" width="204" height="40" fill="#EBF2FF" stroke="#0B57D0" stroke-width="3" />
+                    <text x="0" y="6" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="800" fill="#0B57D0">v.visitElement1(this)</text>
+                  </g>
+                </g>
+
+                <!-- LAYER 4: Opaque UML Actor Boxes -->
+                <g data-layer="4-nodes">
+                  <!-- 1. INTERFACE Visitor -->
+                  <g id="f-actor-vis" opacity="0">
+                    <rect class="uml-box" x="62" y="54" width="600" height="156" />
+                    <rect class="uml-stereotype-bg" x="84" y="43" width="114" height="22" />
+                    <text class="uml-stereotype" x="91" y="59">INTERFACE</text>
+                    <text class="uml-title" x="362" y="98" text-anchor="middle">Visitor</text>
+                    <line x1="82" y1="116" x2="642" y2="116" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="86" y="150">visitConcreteElement1(el: ConcreteElement1): void;</text>
+                    <text class="uml-member" x="86" y="182">visitConcreteElement2(el: ConcreteElement2): void;</text>
+                  </g>
+
+                  <!-- 2a. CLASS ConcreteVisitor1 -->
+                  <g id="f-actor-cv1" opacity="0">
+                    <rect id="f-cv1-box" class="uml-box" x="62" y="294" width="600" height="148" />
+                    <rect class="uml-stereotype-bg" x="84" y="283" width="74" height="22" />
+                    <text class="uml-stereotype" x="91" y="299">CLASS</text>
+                    <text class="uml-title" x="362" y="338" text-anchor="middle">ConcreteVisitor1</text>
+                    <line x1="82" y1="354" x2="642" y2="354" stroke="#767670" stroke-width="2" />
+                    <rect id="f-cv1-hl" x="78" y="366" width="568" height="28" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member" x="86" y="386">visitConcreteElement1(el: ConcreteElement1): void;</text>
+                    <text class="uml-member-muted" x="86" y="418">visitConcreteElement2(el: ConcreteElement2): void;</text>
+                  </g>
+
+                  <!-- 2b. CLASS ConcreteVisitor2 -->
+                  <g id="f-actor-cv2" opacity="0">
+                    <rect class="uml-box" x="62" y="476" width="600" height="136" />
+                    <rect class="uml-stereotype-bg" x="84" y="465" width="74" height="22" />
+                    <text class="uml-stereotype" x="91" y="481">CLASS</text>
+                    <text class="uml-title" x="362" y="518" text-anchor="middle">ConcreteVisitor2</text>
+                    <line x1="82" y1="534" x2="642" y2="534" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member-muted" x="86" y="564">visitConcreteElement1(el: ConcreteElement1): void;</text>
+                    <text class="uml-member-muted" x="86" y="592">visitConcreteElement2(el: ConcreteElement2): void;</text>
+                  </g>
+
+                  <!-- 3. INTERFACE Element -->
+                  <g id="f-actor-el" opacity="0">
+                    <rect class="uml-box" x="920" y="54" width="510" height="156" />
+                    <rect class="uml-stereotype-bg" x="942" y="43" width="114" height="22" />
+                    <text class="uml-stereotype" x="949" y="59">INTERFACE</text>
+                    <text class="uml-title" x="1175" y="98" text-anchor="middle">Element</text>
+                    <line x1="940" y1="116" x2="1410" y2="116" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member-muted" x="948" y="150">visitor: Visitor;</text>
+                    <text class="uml-member" x="948" y="182">accept(visitor: Visitor): void;</text>
+                  </g>
+
+                  <!-- 4a. CLASS ConcreteElement1 -->
+                  <g id="f-actor-ce1" opacity="0">
+                    <rect id="f-ce1-box" class="uml-box" x="920" y="294" width="510" height="122" />
+                    <rect class="uml-stereotype-bg" x="942" y="283" width="74" height="22" />
+                    <text class="uml-stereotype" x="949" y="299">CLASS</text>
+                    <text class="uml-title" x="1175" y="338" text-anchor="middle">ConcreteElement1</text>
+                    <line x1="940" y1="354" x2="1410" y2="354" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="1175" y="388" text-anchor="middle">accept(visitor: Visitor): void;</text>
+                  </g>
+
+                  <!-- 4b. CLASS ConcreteElement2 -->
+                  <g id="f-actor-ce2" opacity="0">
+                    <rect class="uml-box" x="920" y="476" width="510" height="122" />
+                    <rect class="uml-stereotype-bg" x="942" y="465" width="74" height="22" />
+                    <text class="uml-stereotype" x="949" y="481">CLASS</text>
+                    <text class="uml-title" x="1175" y="520" text-anchor="middle">ConcreteElement2</text>
+                    <line x1="940" y1="536" x2="1410" y2="536" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member" x="1175" y="570" text-anchor="middle">accept(visitor: Visitor): void;</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 04 — 3a. TRIỂN KHAI LÝ THUYẾT (1/3): INTERFACES
+           Exact Java code from Visitor.pdf Page 2
+           ================================================================ -->
+      <section id="slide-java-interfaces" data-scene="java-interfaces">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A &nbsp;|&nbsp; THEORETICAL IMPLEMENTATION (1 / 3)</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết — Giao diện cốt lõi</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body" style="gap: 20px;">
+            <div class="code-grid-2">
+              <article id="card-vis" class="code-card">
+                <div class="code-card-head">
+                  <span>«interface» AnimalVisitor</span>
+                  <span class="code-card-file">AnimalVisitor.java</span>
+                </div>
+                <pre class="code-block"><code
+                  ><span class="code-line" data-hl="1" data-no-dim="true"><span class="tok-kw">public interface</span> <span class="tok-type">AnimalVisitor</span> {</span>
+<span class="code-line" data-hl="1">    <span class="tok-kw">void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Lion</span> lion);</span>
+<span class="code-line" data-hl="1">    <span class="tok-kw">void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Tiger</span> tiger);</span>
+<span class="code-line" data-hl="1">    <span class="tok-kw">void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Elephant</span> elephant);</span>
+<span class="code-line" data-hl="1" data-no-dim="true">}</span></code></pre>
+              </article>
+
+              <article id="card-ani" class="code-card">
+                <div class="code-card-head">
+                  <span>«interface» Animal (Element)</span>
+                  <span class="code-card-file">Animal.java</span>
+                </div>
+                <pre class="code-block"><code
+                  ><span class="code-line" data-hl="2" data-no-dim="true"><span class="tok-kw">public interface</span> <span class="tok-type">Animal</span> {</span>
+<span class="code-line" data-hl="2">    <span class="tok-kw">void</span> <span class="tok-fn">accept</span>(<span class="tok-type">AnimalVisitor</span> visitor);</span>
+<span class="code-line" data-hl="2" data-no-dim="true">}</span></code></pre>
+              </article>
+            </div>
+
+            <!-- Compact Live UML Strip (generous center corridor for zero overlap!) -->
+            <div class="ef-panel" style="height: 150px; flex-shrink: 0;">
+              <svg viewBox="0 0 1500 140" width="100%" height="100%">
+                <path d="M 450,70 L 1044,70" stroke="#141414" stroke-width="3.2" stroke-dasharray="8 6" fill="none" />
+                <polygon points="468,60 450,70 468,80" fill="#141414" />
+                <polygon points="1032,60 1050,70 1032,80" fill="#141414" />
+                <rect x="528" y="50" width="444" height="36" fill="#FFFFFF" />
+                <text x="750" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="17" font-weight="700" fill="#141414">accept(visitor) → visitor.visit(this)</text>
+
+                <rect id="s4-uml-vis" x="50" y="24" width="400" height="92" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                <text x="250" y="60" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#3A3A3A">«interface»</text>
+                <text x="250" y="92" text-anchor="middle" font-family="Saira, sans-serif" font-size="25" font-weight="800" fill="#141414">AnimalVisitor</text>
+
+                <rect id="s4-uml-ani" x="1050" y="24" width="400" height="92" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                <text x="1250" y="60" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#3A3A3A">«interface»</text>
+                <text x="1250" y="92" text-anchor="middle" font-family="Saira, sans-serif" font-size="25" font-weight="800" fill="#141414">Animal</text>
+              </svg>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 05 — 3a. TRIỂN KHAI LÝ THUYẾT (2/3): CONCRETE VISITORS & ELEMENTS
+           Exact Java code from Visitor.pdf Pages 2-3
+           ================================================================ -->
+      <section id="slide-java-concrete" data-scene="java-concrete">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A &nbsp;|&nbsp; THEORETICAL IMPLEMENTATION (2 / 3)</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết — Concrete Visitors &amp; Elements</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="code-grid-2">
+              <article id="card-cvis" class="code-card">
+                <div class="code-card-head">
+                  <span>Concrete Visitors</span>
+                  <span class="code-card-file">FeedingVisitor &amp; ExercisingVisitor.java</span>
+                </div>
+                <pre class="code-block" style="font-size: 16px; line-height: 1.42;"><code
+                  ><span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">FeedingVisitor</span> <span class="tok-kw">implements</span> <span class="tok-type">AnimalVisitor</span> {</span>
+<span class="code-line" data-hl="1">    <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Lion</span> lion) {</span>
+<span class="code-line" data-hl="1">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Feeding the lion with some meat."</span>);</span>
+<span class="code-line" data-hl="1">    }</span>
+<span class="code-line" data-hl="1">    <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Tiger</span> tiger) {</span>
+<span class="code-line" data-hl="1">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Feeding the tiger with chicken."</span>);</span>
+<span class="code-line" data-hl="1">    }</span>
+<span class="code-line" data-hl="1">    <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Elephant</span> elephant) {</span>
+<span class="code-line" data-hl="1">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Feeding the elephant with fruits and vegetables."</span>);</span>
+<span class="code-line" data-hl="1">    }</span>
+<span class="code-line" data-no-dim="true">}</span>
+<span class="code-line" data-no-dim="true"> </span>
+<span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ExercisingVisitor</span> <span class="tok-kw">implements</span> <span class="tok-type">AnimalVisitor</span> {</span>
+<span class="code-line" data-hl="2">    <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Lion</span> lion) {</span>
+<span class="code-line" data-hl="2">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Taking the lion for a run."</span>);</span>
+<span class="code-line" data-hl="2">    }</span>
+<span class="code-line" data-hl="2">    <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Tiger</span> tiger) {</span>
+<span class="code-line" data-hl="2">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Making the tiger jump through hoops."</span>);</span>
+<span class="code-line" data-hl="2">    }</span>
+<span class="code-line" data-hl="2">    <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">visit</span>(<span class="tok-type">Elephant</span> elephant) {</span>
+<span class="code-line" data-hl="2">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Walking the elephant around the zoo."</span>);</span>
+<span class="code-line" data-hl="2">    }</span>
+<span class="code-line" data-no-dim="true">}</span></code></pre>
+              </article>
+
+              <article id="card-cel" class="code-card">
+                <div class="code-card-head">
+                  <span>Concrete Elements (Double Dispatch)</span>
+                  <span class="code-card-file">Lion / Tiger / Elephant.java</span>
+                </div>
+                <pre class="code-block" style="font-size: 16.5px; line-height: 1.46;"><code
+                  ><span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">Lion</span> <span class="tok-kw">implements</span> <span class="tok-type">Animal</span> {</span>
+<span class="code-line" data-hl="3">    <span class="tok-ann">@Override</span></span>
+<span class="code-line" data-hl="3">    <span class="tok-kw">public void</span> <span class="tok-fn">accept</span>(<span class="tok-type">AnimalVisitor</span> visitor) {</span>
+<span class="code-line" data-hl="3">        visitor.<span class="tok-fn">visit</span>(<span class="tok-kw">this</span>);</span>
+<span class="code-line" data-hl="3">    }</span>
+<span class="code-line" data-no-dim="true">}</span>
+<span class="code-line" data-no-dim="true"> </span>
+<span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">Tiger</span> <span class="tok-kw">implements</span> <span class="tok-type">Animal</span> {</span>
+<span class="code-line" data-hl="3">    <span class="tok-ann">@Override</span></span>
+<span class="code-line" data-hl="3">    <span class="tok-kw">public void</span> <span class="tok-fn">accept</span>(<span class="tok-type">AnimalVisitor</span> visitor) {</span>
+<span class="code-line" data-hl="3">        visitor.<span class="tok-fn">visit</span>(<span class="tok-kw">this</span>);</span>
+<span class="code-line" data-hl="3">    }</span>
+<span class="code-line" data-no-dim="true">}</span>
+<span class="code-line" data-no-dim="true"> </span>
+<span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">Elephant</span> <span class="tok-kw">implements</span> <span class="tok-type">Animal</span> {</span>
+<span class="code-line" data-hl="3">    <span class="tok-ann">@Override</span></span>
+<span class="code-line" data-hl="3">    <span class="tok-kw">public void</span> <span class="tok-fn">accept</span>(<span class="tok-type">AnimalVisitor</span> visitor) {</span>
+<span class="code-line" data-hl="3">        visitor.<span class="tok-fn">visit</span>(<span class="tok-kw">this</span>);</span>
+<span class="code-line" data-hl="3">    }</span>
+<span class="code-line" data-no-dim="true">}</span></code></pre>
+              </article>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 06 — 3a. TRIỂN KHAI LÝ THUYẾT (3/3): ZOOVISITORDEMO & STDOUT
+           Exact Java code from Visitor.pdf Page 3
+           ================================================================ -->
+      <section id="slide-java-demo" data-scene="java-demo">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03A &nbsp;|&nbsp; THEORETICAL IMPLEMENTATION (3 / 3)</div>
+              <h2 class="slide-title">3a. Triển khai Lý thuyết — ZooVisitorDemo</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="code-grid-2">
+              <article id="card-demo" class="code-card">
+                <div class="code-card-head">
+                  <span>Client Execution</span>
+                  <span class="code-card-file">ZooVisitorDemo.java</span>
+                </div>
+                <pre class="code-block" style="font-size: 16.5px; line-height: 1.52;"><code
+                  ><span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ZooVisitorDemo</span> {</span>
+<span class="code-line" data-no-dim="true">    <span class="tok-kw">public static void</span> <span class="tok-fn">main</span>(<span class="tok-type">String</span>[] args) {</span>
+<span class="code-line" data-hl="1">        <span class="tok-type">Animal</span>[] animals = <span class="tok-kw">new</span> <span class="tok-type">Animal</span>[]{</span>
+<span class="code-line" data-hl="1">            <span class="tok-kw">new</span> <span class="tok-type">Lion</span>(), <span class="tok-kw">new</span> <span class="tok-type">Tiger</span>(), <span class="tok-kw">new</span> <span class="tok-type">Elephant</span>()</span>
+<span class="code-line" data-hl="1">        };</span>
+<span class="code-line" data-no-dim="true"> </span>
+<span class="code-line" data-hl="2">        <span class="tok-type">AnimalVisitor</span> feedingVisitor = <span class="tok-kw">new</span> <span class="tok-type">FeedingVisitor</span>();</span>
+<span class="code-line" data-hl="2">        <span class="tok-type">AnimalVisitor</span> exercisingVisitor = <span class="tok-kw">new</span> <span class="tok-type">ExercisingVisitor</span>();</span>
+<span class="code-line" data-no-dim="true"> </span>
+<span class="code-line" data-hl="3">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"Zoo Feeding Time:"</span>);</span>
+<span class="code-line" data-hl="3">        <span class="tok-kw">for</span> (<span class="tok-type">Animal</span> animal : animals) {</span>
+<span class="code-line" data-hl="3">            animal.<span class="tok-fn">accept</span>(feedingVisitor);</span>
+<span class="code-line" data-hl="3">        }</span>
+<span class="code-line" data-no-dim="true"> </span>
+<span class="code-line" data-hl="4">        System.out.<span class="tok-fn">println</span>(<span class="tok-str">"\nZoo Exercise Time:"</span>);</span>
+<span class="code-line" data-hl="4">        <span class="tok-kw">for</span> (<span class="tok-type">Animal</span> animal : animals) {</span>
+<span class="code-line" data-hl="4">            animal.<span class="tok-fn">accept</span>(exercisingVisitor);</span>
+<span class="code-line" data-hl="4">        }</span>
+<span class="code-line" data-no-dim="true">    }</span>
+<span class="code-line" data-no-dim="true">}</span></code></pre>
+              </article>
+
+              <div style="display: flex; flex-direction: column; gap: 16px; min-height: 0;">
+                <!-- Live Memory Visit Diagram -->
+                <div class="ef-panel" style="flex: 0.95; min-height: 0;">
+                  <svg viewBox="0 0 680 310" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <!-- FeedingVisitor -> Lion, Tiger, Elephant -->
+                      <path id="mem-fl-1" d="M 190,210 L 125,116" stroke="#B84A00" stroke-width="3.5" stroke-dasharray="7 6" fill="none" opacity="0" />
+                      <path id="mem-fl-2" d="M 190,210 L 340,116" stroke="#B84A00" stroke-width="3.5" stroke-dasharray="7 6" fill="none" opacity="0" />
+                      <path id="mem-fl-3" d="M 190,210 L 555,116" stroke="#B84A00" stroke-width="3.5" stroke-dasharray="7 6" fill="none" opacity="0" />
+
+                      <!-- ExercisingVisitor -> Lion, Tiger, Elephant -->
+                      <path id="mem-el-1" d="M 490,210 L 125,116" stroke="#0B6E4F" stroke-width="3.5" stroke-dasharray="7 6" fill="none" opacity="0" />
+                      <path id="mem-el-2" d="M 490,210 L 340,116" stroke="#0B6E4F" stroke-width="3.5" stroke-dasharray="7 6" fill="none" opacity="0" />
+                      <path id="mem-el-3" d="M 490,210 L 555,116" stroke="#0B6E4F" stroke-width="3.5" stroke-dasharray="7 6" fill="none" opacity="0" />
+                    </g>
+
+                    <g data-layer="4-nodes">
+                      <g id="mem-lion" opacity="0">
+                        <rect x="40" y="34" width="170" height="82" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                        <text x="125" y="64" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#3A3A3A">ELEMENT</text>
+                        <text x="125" y="96" text-anchor="middle" font-family="Saira, sans-serif" font-size="23" font-weight="800" fill="#141414">Lion</text>
+                      </g>
+
+                      <g id="mem-tiger" opacity="0">
+                        <rect x="255" y="34" width="170" height="82" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                        <text x="340" y="64" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#3A3A3A">ELEMENT</text>
+                        <text x="340" y="96" text-anchor="middle" font-family="Saira, sans-serif" font-size="23" font-weight="800" fill="#141414">Tiger</text>
+                      </g>
+
+                      <g id="mem-ele" opacity="0">
+                        <rect x="470" y="34" width="170" height="82" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                        <text x="555" y="64" text-anchor="middle" font-family="Saira, sans-serif" font-size="13" font-weight="800" fill="#3A3A3A">ELEMENT</text>
+                        <text x="555" y="96" text-anchor="middle" font-family="Saira, sans-serif" font-size="23" font-weight="800" fill="#141414">Elephant</text>
+                      </g>
+
+                      <g id="mem-feed" opacity="0">
+                        <rect x="64" y="210" width="252" height="72" fill="#FFF4E5" stroke="#B84A00" stroke-width="3.2" />
+                        <text x="190" y="238" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#B84A00">VISITOR 01</text>
+                        <text x="190" y="266" text-anchor="middle" font-family="Saira, sans-serif" font-size="21" font-weight="800" fill="#141414">FeedingVisitor</text>
+                      </g>
+
+                      <g id="mem-exer" opacity="0">
+                        <rect x="364" y="210" width="252" height="72" fill="#E9F7F1" stroke="#0B6E4F" stroke-width="3.2" />
+                        <text x="490" y="238" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#0B6E4F">VISITOR 02</text>
+                        <text x="490" y="266" text-anchor="middle" font-family="Saira, sans-serif" font-size="21" font-weight="800" fill="#141414">ExercisingVisitor</text>
+                      </g>
+                    </g>
+                  </svg>
+                </div>
+
+                <!-- Console STDOUT -->
+                <div class="console-box" style="flex: 1.05;">
+                  <div class="console-box-head">// STDOUT — ZOO VISITOR EXECUTION</div>
+                  <div class="console-out-line out-feed" style="color:#FFFA00;">Zoo Feeding Time:</div>
+                  <div class="console-out-line out-feed">&gt; Feeding the lion with some meat.</div>
+                  <div class="console-out-line out-feed">&gt; Feeding the tiger with chicken.</div>
+                  <div class="console-out-line out-feed">&gt; Feeding the elephant with fruits and vegetables.</div>
+                  <div class="console-out-line out-exer" style="color:#00FFA2; margin-top:6px;">Zoo Exercise Time:</div>
+                  <div class="console-out-line out-exer">&gt; Taking the lion for a run.</div>
+                  <div class="console-out-line out-exer">&gt; Making the tiger jump through hoops.</div>
+                  <div class="console-out-line out-exer">&gt; Walking the elephant around the zoo.</div>
+                </div>
+              </div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 07 — 3b. ÁP DỤNG THỰC TIỄN (ONLY SLIDE KEEPING FULL PROSE)
+           Exact 4 real-world applications from Visitor.pdf Page 4
+           ================================================================ -->
+      <section id="slide-realworld" data-scene="realworld">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03B &nbsp;|&nbsp; REAL-WORLD APPLICATIONS</div>
+              <h2 class="slide-title">3b. Áp dụng Thực tiễn trong Phần mềm</h2>
+            </div>
+            <div class="slide-head-right">
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="apps-grid">
+              <!-- Card 1: Compilers / AST -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 01 &nbsp; COMPILERS / AST</div>
+                  <h3 class="app-card-title">Trình biên dịch &amp; Phân tích cú pháp</h3>
+                  <p class="app-card-desc">
+                    Duyệt cây cú pháp trừu tượng (<strong>Abstract Syntax Tree</strong>) để kiểm tra kiểu (type checking),
+                    tối ưu hóa mã, sinh mã máy hoặc định dạng code (linter) mà không cần sửa các lớp nút của cây.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p1" d="M 105,36 L 44,122" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p2" d="M 105,36 L 105,122" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p3" d="M 105,36 L 166,122" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p1" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p2" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p3" r="6" fill="#B84A00" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="64" y="16" width="82" height="36" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                      <text x="105" y="40" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#141414">AST NODE</text>
+                      <rect x="14" y="108" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="42" y="128" text-anchor="middle" font-family="Saira, sans-serif" font-size="11" font-weight="800" fill="#141414">TYPE</text>
+                      <rect x="77" y="108" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="105" y="128" text-anchor="middle" font-family="Saira, sans-serif" font-size="11" font-weight="800" fill="#141414">OPT</text>
+                      <rect x="140" y="108" width="56" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="168" y="128" text-anchor="middle" font-family="Saira, sans-serif" font-size="11" font-weight="800" fill="#141414">LINT</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 2: Multi-format Exporters -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 02 &nbsp; EXPORTERS</div>
+                  <h3 class="app-card-title">Xuất dữ liệu đa định dạng</h3>
+                  <p class="app-card-desc">
+                    Trên cùng một cấu trúc dữ liệu (tài liệu gồm đoạn văn, bảng, ảnh hoặc bản đồ gồm thành phố, công trình),
+                    tạo các Visitor riêng để xuất ra <strong>XML, JSON, PDF hay HTML</strong> mà không làm phình to lớp gốc.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p4" d="M 52,80 L 164,34" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p5" d="M 52,80 L 164,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p6" d="M 52,80 L 164,126" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p4" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p5" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p6" r="6" fill="#B3261E" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="16" y="56" width="66" height="48" fill="#141414" stroke="#141414" stroke-width="3" />
+                      <text x="49" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="14" font-weight="800" fill="#FFFA00">DOC</text>
+                      <rect x="142" y="18" width="54" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="169" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#141414">JSON</text>
+                      <rect x="142" y="65" width="54" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="169" y="85" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#141414">XML</text>
+                      <rect x="142" y="112" width="54" height="30" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="169" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#141414">PDF</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 3: E-Commerce Tax & Promotions -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 03 &nbsp; E-COMMERCE PRICING</div>
+                  <h3 class="app-card-title">Tính thuế &amp; Khuyến mãi TMĐT</h3>
+                  <p class="app-card-desc">
+                    Các loại sản phẩm khác nhau (<strong>sách, đồ điện tử, thực phẩm</strong>) chấp nhận các Visitor để tính
+                    thuế theo từng khu vực, tính phí vận chuyển hoặc áp mã giảm giá mà không phải sửa lớp sản phẩm.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p7" d="M 46,38 L 160,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p8" d="M 46,80 L 160,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p9" d="M 46,122 L 160,80" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p7" r="6" fill="#B84A00" />
+                      <circle class="rw-dot" data-path="rw-p8" r="6" fill="#0B57D0" />
+                      <circle class="rw-dot" data-path="rw-p9" r="6" fill="#0B6E4F" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="14" y="22" width="58" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="43" y="41" text-anchor="middle" font-family="Saira, sans-serif" font-size="11.5" font-weight="800" fill="#141414">BOOK</text>
+                      <rect x="14" y="66" width="58" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="43" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="11.5" font-weight="800" fill="#141414">TECH</text>
+                      <rect x="14" y="110" width="58" height="28" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="43" y="129" text-anchor="middle" font-family="Saira, sans-serif" font-size="11.5" font-weight="800" fill="#141414">FOOD</text>
+                      <rect x="128" y="54" width="68" height="52" fill="#0B57D0" stroke="#141414" stroke-width="3" />
+                      <text x="162" y="76" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#FFFA00">TAX /</text>
+                      <text x="162" y="94" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#FFFFFF">PROMO</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+
+              <!-- Card 4: File System Traversal -->
+              <article class="app-card rw-card">
+                <div>
+                  <div class="app-card-eyebrow">// 04 &nbsp; JAVA.NIO.FILE.FILEVISITOR</div>
+                  <h3 class="app-card-title">Duyệt hệ thống tệp tin</h3>
+                  <p class="app-card-desc">
+                    Ví dụ <code>java.nio.file.FileVisitor</code> trong Java cho phép duyệt cây thư mục và tệp tin để thực hiện
+                    nhiều thao tác (<strong>tìm kiếm, tính tổng dung lượng, nén, xóa hàng loạt</strong>) tách biệt khỏi cấu trúc tệp.
+                  </p>
+                </div>
+                <div class="app-card-mini">
+                  <svg viewBox="0 0 210 160" width="100%" height="100%">
+                    <g data-layer="2-paths">
+                      <path id="rw-p10" d="M 44,44 L 105,80 L 166,44" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                      <path id="rw-p11" d="M 105,80 L 166,120" stroke="#141414" stroke-width="2.5" stroke-dasharray="6 4" fill="none" />
+                    </g>
+                    <g data-layer="3-packets">
+                      <circle class="rw-dot" data-path="rw-p10" r="6" fill="#0B6E4F" />
+                      <circle class="rw-dot" data-path="rw-p11" r="6" fill="#B3261E" />
+                    </g>
+                    <g data-layer="4-nodes">
+                      <rect x="14" y="26" width="56" height="32" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="42" y="47" text-anchor="middle" font-family="Saira, sans-serif" font-size="12" font-weight="800" fill="#141414">DIR /</text>
+                      <rect x="74" y="58" width="62" height="44" fill="#0B6E4F" stroke="#141414" stroke-width="3" />
+                      <text x="105" y="85" text-anchor="middle" font-family="Saira, sans-serif" font-size="12.5" font-weight="800" fill="#FFFA00">WALK</text>
+                      <rect x="140" y="26" width="56" height="32" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="168" y="47" text-anchor="middle" font-family="Saira, sans-serif" font-size="11.5" font-weight="800" fill="#141414">SIZE</text>
+                      <rect x="140" y="104" width="56" height="32" fill="#FFFFFF" stroke="#141414" stroke-width="2.5" />
+                      <text x="168" y="125" text-anchor="middle" font-family="Saira, sans-serif" font-size="11.5" font-weight="800" fill="#141414">ZIP</text>
+                    </g>
+                  </svg>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 08 — 3c. VÍ DỤ CỤ THỂ: STRATEGY GAME UNITS (UNIT & UNITVISITOR)
+           Matches Video 00:54–01:38 & Visitor.pdf Pages 4–5
+           ================================================================ -->
+      <section id="slide-solution" data-scene="solution">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>03C &nbsp;|&nbsp; PROBLEM SOLUTION</div>
+              <h2 class="slide-title">3c. Ví dụ cụ thể: Strategy Game Units</h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">03 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div class="diagram-stage">
+              <svg id="svg-solution" viewBox="0 0 1500 660">
+                <!-- LAYER 2: Gray-Filled Inheritance Arrows -->
+                <g data-layer="2-paths">
+                  <!-- Archer, Cavalry, Spearman -> Unit -->
+                  <path id="sol-inh-a" class="uml-arrow" d="M 210,308 L 210,234" opacity="0" />
+                  <polygon id="sol-inh-a-h" class="uml-head-inherit" points="198,236 210,216 222,236" opacity="0" />
+
+                  <path id="sol-inh-c" class="uml-arrow" d="M 390,420 L 390,234" opacity="0" />
+                  <polygon id="sol-inh-c-h" class="uml-head-inherit" points="378,236 390,216 402,236" opacity="0" />
+
+                  <path id="sol-inh-s" class="uml-arrow" d="M 555,532 L 555,234" opacity="0" />
+                  <polygon id="sol-inh-s-h" class="uml-head-inherit" points="543,236 555,216 567,236" opacity="0" />
+
+                  <!-- AttackAction, DefendAction, MoveAction -> UnitVisitor -->
+                  <path id="sol-inh-atk" class="uml-arrow" d="M 960,312 L 960,252" opacity="0" />
+                  <polygon id="sol-inh-atk-h" class="uml-head-inherit" points="948,254 960,234 972,254" opacity="0" />
+
+                  <path id="sol-inh-def" class="uml-arrow" d="M 1160,510 L 1160,252" opacity="0" />
+                  <polygon id="sol-inh-def-h" class="uml-head-inherit" points="1148,254 1160,234 1172,254" opacity="0" />
+
+                  <path id="sol-inh-mov" class="uml-arrow" d="M 1345,510 L 1345,252" opacity="0" />
+                  <polygon id="sol-inh-mov-h" class="uml-head-inherit" points="1333,254 1345,234 1357,254" opacity="0" />
+                </g>
+
+                <!-- LAYER 4: Unit Hierarchy (Left) & UnitVisitor Hierarchy (Right) -->
+                <g data-layer="4-nodes">
+                  <!-- INTERFACE Unit -->
+                  <g id="sol-unit" opacity="0">
+                    <rect class="uml-box" x="62" y="54" width="540" height="162" />
+                    <rect class="uml-stereotype-bg" x="84" y="43" width="114" height="22" />
+                    <text class="uml-stereotype" x="91" y="59">INTERFACE</text>
+                    <text class="uml-title" x="332" y="100" text-anchor="middle">Unit</text>
+                    <line x1="82" y1="118" x2="582" y2="118" stroke="#767670" stroke-width="2" />
+                    <text class="uml-member-muted" x="90" y="150">visitor: UnitVisitor;</text>
+                    <rect id="sol-unit-hl" x="82" y="164" width="500" height="32" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member" x="90" y="186">accept(visitor: UnitVisitor): void;</text>
+                  </g>
+
+                  <!-- CLASS Archer, Cavalry, Spearman (cleanly staggered!) -->
+                  <g id="sol-archer" opacity="0">
+                    <rect class="uml-box" x="62" y="308" width="430" height="86" />
+                    <rect class="uml-stereotype-bg" x="82" y="297" width="74" height="22" />
+                    <text class="uml-stereotype" x="89" y="313">CLASS</text>
+                    <text class="uml-title" x="277" y="344" text-anchor="middle" style="font-size:25px;">Archer</text>
+                    <text class="uml-member-muted" x="277" y="376" text-anchor="middle">accept(v: UnitVisitor) → v.visitArcher(this)</text>
+                  </g>
+
+                  <g id="sol-cavalry" opacity="0">
+                    <rect class="uml-box" x="128" y="420" width="430" height="86" />
+                    <rect class="uml-stereotype-bg" x="148" y="409" width="74" height="22" />
+                    <text class="uml-stereotype" x="155" y="425">CLASS</text>
+                    <text class="uml-title" x="343" y="456" text-anchor="middle" style="font-size:25px;">Cavalry</text>
+                    <text class="uml-member-muted" x="343" y="488" text-anchor="middle">accept(v: UnitVisitor) → v.visitCavalry(this)</text>
+                  </g>
+
+                  <g id="sol-spearman" opacity="0">
+                    <rect class="uml-box" x="194" y="532" width="430" height="86" />
+                    <rect class="uml-stereotype-bg" x="214" y="521" width="74" height="22" />
+                    <text class="uml-stereotype" x="221" y="537">CLASS</text>
+                    <text class="uml-title" x="409" y="568" text-anchor="middle" style="font-size:25px;">Spearman</text>
+                    <text class="uml-member-muted" x="409" y="600" text-anchor="middle">accept(v: UnitVisitor) → v.visitSpearman(this)</text>
+                  </g>
+
+                  <!-- INTERFACE UnitVisitor -->
+                  <g id="sol-vis" opacity="0">
+                    <rect class="uml-box" x="820" y="54" width="618" height="180" />
+                    <rect class="uml-stereotype-bg" x="842" y="43" width="114" height="22" />
+                    <text class="uml-stereotype" x="849" y="59">INTERFACE</text>
+                    <text class="uml-title" x="1129" y="96" text-anchor="middle">UnitVisitor</text>
+                    <line x1="840" y1="112" x2="1418" y2="112" stroke="#767670" stroke-width="2" />
+                    <rect id="sol-vis-hl" x="838" y="122" width="582" height="94" fill="#FFFA00" opacity="0" />
+                    <text class="uml-member" x="848" y="146">visitArcher(archer: Archer): void;</text>
+                    <text class="uml-member" x="848" y="176">visitCavalry(cavalry: Cavalry): void;</text>
+                    <text class="uml-member" x="848" y="206">visitSpearman(spearman: Spearman): void;</text>
+                  </g>
+
+                  <!-- CLASS AttackAction (Detailed focal visitor!) -->
+                  <g id="sol-atk" opacity="0">
+                    <rect class="uml-box" x="820" y="312" width="618" height="168" />
+                    <rect class="uml-stereotype-bg" x="842" y="301" width="74" height="22" />
+                    <text class="uml-stereotype" x="849" y="317">CLASS</text>
+                    <text class="uml-title" x="1129" y="352" text-anchor="middle" style="font-size:26px;">AttackAction</text>
+                    <line x1="840" y1="366" x2="1418" y2="366" stroke="#767670" stroke-width="2" />
+                    <rect id="sol-atk-hl" x="838" y="376" width="582" height="90" fill="#FFFEE0" stroke="#B84A00" stroke-width="2" opacity="0" />
+                    <text class="uml-member" x="848" y="399">visitArcher(archer)    { /* fire volley of arrows */ }</text>
+                    <text class="uml-member" x="848" y="427">visitCavalry(cavalry)  { /* lance charge attack */ }</text>
+                    <text class="uml-member" x="848" y="455">visitSpearman(spearman){ /* phalanx thrust */ }</text>
+                  </g>
+
+                  <!-- CLASS DefendAction & MoveAction -->
+                  <g id="sol-def" opacity="0">
+                    <rect class="uml-box" x="820" y="510" width="294" height="92" />
+                    <rect class="uml-stereotype-bg" x="840" y="499" width="74" height="22" />
+                    <text class="uml-stereotype" x="847" y="515">CLASS</text>
+                    <text class="uml-title" x="967" y="556" text-anchor="middle" style="font-size:24px;">DefendAction</text>
+                    <text class="uml-member-muted" x="967" y="586" text-anchor="middle">visit*(unit) { /* defend */ }</text>
+                  </g>
+
+                  <g id="sol-mov" opacity="0">
+                    <rect class="uml-box" x="1144" y="510" width="294" height="92" />
+                    <rect class="uml-stereotype-bg" x="1164" y="499" width="74" height="22" />
+                    <text class="uml-stereotype" x="1171" y="515">CLASS</text>
+                    <text class="uml-title" x="1291" y="556" text-anchor="middle" style="font-size:24px;">MoveAction</text>
+                    <text class="uml-member-muted" x="1291" y="586" text-anchor="middle">visit*(unit) { /* move */ }</text>
+                  </g>
+                </g>
+              </svg>
+
+              <!-- Step 4: Client Code Overlay (Video 01:30–01:38!) -->
+              <div id="sol-client-overlay" class="sol-client-overlay">
+                <div class="sol-client-card">
+                  <div class="code-card-head" style="background:#141414; color:#FFFA00;">
+                    <span>// CLIENT USAGE — STRATEGY GAME LOOP</span>
+                    <span class="code-card-file">client.ts</span>
+                  </div>
+                  <pre class="code-block" style="font-size: 20px; line-height: 1.65; padding: 26px 32px;"><code
+                    ><span class="code-line"><span class="tok-kw">const</span> units = [<span class="tok-kw">new</span> <span class="tok-type">Archer</span>(), <span class="tok-kw">new</span> <span class="tok-type">Cavalry</span>(), <span class="tok-kw">new</span> <span class="tok-type">Spearman</span>()];</span>
+<span class="code-line"><span class="tok-kw">const</span> attackAction = <span class="tok-kw">new</span> <span class="tok-type">AttackAction</span>();</span>
+<span class="code-line"> </span>
+<span class="code-line"><span class="tok-kw">for</span> (<span class="tok-kw">const</span> unit <span class="tok-kw">of</span> units) {</span>
+<span class="code-line" id="sol-client-hl">    unit.<span class="tok-fn">accept</span>(attackAction);</span>
+<span class="code-line">}</span></code></pre>
+                </div>
+              </div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 09 — 4. ƯU VÀ NHƯỢC ĐIỂM (3 PROS + 3 CONS DOCK + CARD ZOOM)
+           ================================================================ -->
+      <section id="slide-proscons" data-scene="proscons">
+        <div class="slide-shell">
+          <header class="slide-head">
+            <div class="slide-head-left">
+              <div class="ef-eyebrow"><span class="slash">//</span>04 &nbsp;|&nbsp; ADVANTAGES AND DISADVANTAGES</div>
+              <h2 class="slide-title">4. <span style="color:var(--ef-pro);">Ưu điểm</span> &amp; <span style="color:var(--ef-danger);">Nhược điểm</span></h2>
+            </div>
+            <div class="slide-head-right">
+              <button class="ef-btn js-replay" type="button">PHÁT LẠI [R]</button>
+              <span class="ef-tag">04 / 04</span>
+            </div>
+          </header>
+
+          <div class="slide-body">
+            <div id="pc-layout" class="proscons-layout">
+              <aside class="dock-col dock-col--pro">
+                <div class="dock-col-head"><span>[+] ƯU ĐIỂM</span><span id="pc-pro-cnt">0/3</span></div>
+                <div id="pc-slot-0" class="dock-slot" data-topic="0"><span class="dock-slot-empty">01 // CHỜ</span></div>
+                <div id="pc-slot-1" class="dock-slot" data-topic="1"><span class="dock-slot-empty">02 // CHỜ</span></div>
+                <div id="pc-slot-2" class="dock-slot" data-topic="2"><span class="dock-slot-empty">03 // CHỜ</span></div>
+              </aside>
+
+              <main id="pc-main-card" class="main-stage-card">
+                <div class="stage-card-header">
+                  <h3 id="pc-title" class="stage-card-title">Tách biệt mối quan tâm</h3>
+                  <span id="pc-en-badge" class="stage-card-en is-pro">[+] SEPARATION OF CONCERNS</span>
+                </div>
+                <div id="pc-svg-host" class="stage-svg-box"></div>
+              </main>
+
+              <aside class="dock-col dock-col--con">
+                <div class="dock-col-head"><span>[!] NHƯỢC ĐIỂM</span><span id="pc-con-cnt">0/3</span></div>
+                <div id="pc-slot-3" class="dock-slot" data-topic="3"><span class="dock-slot-empty">01 // CHỜ</span></div>
+                <div id="pc-slot-4" class="dock-slot" data-topic="4"><span class="dock-slot-empty">02 // CHỜ</span></div>
+                <div id="pc-slot-5" class="dock-slot" data-topic="5"><span class="dock-slot-empty">03 // CHỜ</span></div>
+              </aside>
+
+              <div id="pc-flyer" class="dock-flyer" aria-hidden="true"></div>
+            </div>
+
+            <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
+            <span class="fragment anim-trigger" data-step="5"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SLIDE 10 — PURE THANK YOU CLOSING SLIDE (No.08)
+           ================================================================ -->
+      <section id="slide-thanks" data-scene="thanks">
+        <div class="slide-shell thanks-shell">
+          <div class="cover-top">
+            <div class="ef-eyebrow"><span class="slash">//</span>END OF PRESENTATION</div>
+            <div class="ef-tag ef-tag--signal">No.08 // VISITOR</div>
+          </div>
+
+          <div class="thanks-center">
+            <svg class="cover-kinetic-svg" viewBox="0 0 1520 760" preserveAspectRatio="xMidYMid slice">
+              <circle class="th-ring" cx="760" cy="380" r="300" fill="none" stroke="#141414" stroke-width="2.5" stroke-dasharray="16 14" opacity="0.35" />
+              <circle class="th-ring-2" cx="760" cy="380" r="225" fill="none" stroke="#767670" stroke-width="2" opacity="0.35" />
+              <path class="th-draw" d="M 180,140 L 280,140 M 180,140 L 180,240" fill="none" stroke="#141414" stroke-width="3.5" />
+              <path class="th-draw" d="M 1340,620 L 1240,620 M 1340,620 L 1340,520" fill="none" stroke="#141414" stroke-width="3.5" />
+            </svg>
+
+            <h2 id="thanks-en" class="thanks-en" aria-label="THANK YOU">
+              <span class="th-char">T</span><span class="th-char">H</span><span class="th-char">A</span><span class="th-char">N</span><span class="th-char">K</span><span class="th-char">&nbsp;</span><span class="th-char">Y</span><span class="th-char">O</span><span class="th-char">U</span>
+            </h2>
+            <div class="thanks-vi th-fade">Cảm ơn đã lắng nghe!</div>
+            <div class="thanks-sub th-fade">// Q&amp;A &nbsp;|&nbsp; VISITOR DESIGN PATTERN</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

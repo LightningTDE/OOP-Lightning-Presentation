@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Behavioral Design Patterns — Interactive Presentations</title>
+  <style>
+    :root {
+      --ef-paper: #E9E9E4;
+      --ef-panel: #FFFFFF;
+      --ef-ink: #141414;
+      --ef-ink-2: #3A3A3A;
+      --ef-rule: #767670;
+      --ef-signal: #FFFA00;
+      --ef-pro: #0B6E4F;
+      --ef-blue: #0B57D0;
+      --ef-mech: cubic-bezier(0.7, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--ef-paper);
+      color: var(--ef-ink);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .tri-strip {
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, #FF00F0 0 33.333%, #FFFA00 33.333% 66.666%, #00FFA2 66.666% 100%);
+    }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 48px 28px 64px;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--ef-ink);
+      padding-bottom: 18px;
+      margin-bottom: 36px;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ef-ink-2);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4.2vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .tag {
+      background: var(--ef-ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 8px 18px 8px 14px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--ef-panel);
+      border: 3px solid var(--ef-ink);
+      padding: 28px 28px 24px;
+      position: relative;
+      transition: transform 200ms var(--ef-mech), box-shadow 200ms var(--ef-mech);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 96px;
+      height: 6px;
+      background: var(--ef-ink);
+    }
+
+    .card:hover, .card:focus-visible {
+      transform: translate(-3px, -3px);
+      box-shadow: 6px 6px 0 var(--ef-ink);
+      outline: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-num {
+      display: inline-block;
+      background: var(--ef-signal);
+      color: var(--ef-ink);
+      border: 2px solid var(--ef-ink);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      text-transform: uppercase;
+    }
+
+    .card-meta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ef-ink-2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      margin: 4px 0 8px;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ef-ink-2);
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      background: var(--ef-ink);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 22px 10px 16px;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+      transition: background 180ms var(--ef-mech), color 180ms var(--ef-mech);
+    }
+
+    .card:hover .card-cta, .card:focus-visible .card-cta {
+      background: var(--ef-signal);
+      color: var(--ef-ink);
+    }
+
+    .foot {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 2px solid var(--ef-rule);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ef-ink-2);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tri-strip" aria-hidden="true"></div>
+  <main class="shell">
+    <header class="head">
+      <div>
+        <div class="eyebrow">// OOP &nbsp;|&nbsp; BEHAVIORAL DESIGN PATTERNS</div>
+        <h1>Interactive Slide Decks</h1>
+      </div>
+      <div class="tag">03 PRESENTATIONS</div>
+    </header>
+
+    <section class="grid" aria-label="Danh sách bài thuyết trình">
+      <a class="card" href="./Observer/">
+        <div>
+          <div class="card-top">
+            <span class="card-num">No.06 // OBSERVER</span>
+            <span class="card-meta">11 SLIDES</span>
+          </div>
+          <h2 class="card-title">Observer Pattern</h2>
+          <p class="card-desc">
+            Cơ chế Publish–Subscribe một-nhiều: bài toán hệ thống Passive Skills trong game, phân tích
+            Subject/Observer, mã nguồn Java, GameEventManager và Ưu/Nhược điểm trực quan.
+          </p>
+        </div>
+        <span class="card-cta">MỞ SLIDE OBSERVER →</span>
+      </a>
+
+      <a class="card" href="./Mediator/">
+        <div>
+          <div class="card-top">
+            <span class="card-num">No.07 // MEDIATOR</span>
+            <span class="card-meta">11 SLIDES</span>
+          </div>
+          <h2 class="card-title">Mediator Pattern</h2>
+          <p class="card-desc">
+            Điều phối giao tiếp tập trung qua đối tượng trung gian: bài toán Smart Home, Tháp không lưu ATC,
+            cấu trúc 4 thành phần, mã nguồn Java, SmartHomeManager và Ưu/Nhược điểm tương tác.
+          </p>
+        </div>
+        <span class="card-cta">MỞ SLIDE MEDIATOR →</span>
+      </a>
+
+      <a class="card" href="./Visitor/">
+        <div>
+          <div class="card-top">
+            <span class="card-num">No.08 // VISITOR</span>
+            <span class="card-meta">11 SLIDES</span>
+          </div>
+          <h2 class="card-title">Visitor Pattern</h2>
+          <p class="card-desc">
+            Tách thao tác khỏi cấu trúc đối tượng nhờ Double Dispatch: bài toán game chiến thuật,
+            cấu trúc Visitor/Element, ví dụ ZooVisitorDemo Java, UnitVisitor và Ưu/Nhược điểm.
+          </p>
+        </div>
+        <span class="card-cta">MỞ SLIDE VISITOR →</span>
+      </a>
+    </section>
+
+    <footer class="foot">
+      <span>Phím điều khiển: <strong>Space / → / ←</strong> chuyển bước &nbsp;·&nbsp; <strong>R</strong> phát lại hoạt ảnh &nbsp;·&nbsp; <strong>F11</strong> toàn màn hình</span>
+      <span>Reveal.js × Anime.js × Endfield UI Light</span>
+    </footer>
+  </main>
+</body>
+</html>
