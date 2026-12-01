@@ -17,7 +17,6 @@ html, body {
   background: var(--ef-paper);
   color: var(--ef-ink);
   font-family: var(--ef-font-text);
-  -webkit-font-smoothing: antialiased;
 }
 
 /* === Reveal.js Core Overrides (F11-safe centering & scaling) === */
@@ -66,7 +65,7 @@ html, body {
   background: var(--ef-tag-bg) !important;
   color: var(--ef-tag-fg) !important;
   font-family: var(--ef-font-ui) !important;
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-weight: 800;
   font-size: 17px !important;
   font-variant-numeric: tabular-nums;
@@ -95,20 +94,21 @@ html, body {
   left: 0;
   right: 0;
   height: 5px;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  background: linear-gradient(
+    90deg,
+    var(--ef-tri-a) 0 33.333%,
+    var(--ef-tri-b) 33.333% 66.666%,
+    var(--ef-tri-c) 66.666% 100%
+  );
   z-index: 120;
   pointer-events: none;
 }
-.ef-tri-strip > i:nth-child(1) { background: var(--ef-tri-a); }
-.ef-tri-strip > i:nth-child(2) { background: var(--ef-tri-b); }
-.ef-tri-strip > i:nth-child(3) { background: var(--ef-tri-c); }
 
 /* === Slide Shell Structure (1600x900 Canvas) === */
 .slide-shell {
   width: 1600px;
   height: 900px;
-  padding: 34px 48px 54px 48px;
+  padding: 34px 48px 54px;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -133,7 +133,7 @@ html, body {
 
 .ef-eyebrow {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: var(--ef-t-eyebrow);
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -169,7 +169,7 @@ html, body {
   background: var(--ef-tag-bg);
   color: var(--ef-tag-fg);
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 18px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -191,7 +191,7 @@ html, body {
   background: var(--ef-ink);
   color: var(--ef-panel);
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -227,7 +227,7 @@ html, body {
 
 /* === Slide 00: Minimal Showcase Cover + Anime.js.com Kinetic Startup === */
 .cover-shell {
-  padding: 46px 64px 56px 64px;
+  padding: 46px 64px 56px;
   justify-content: space-between;
   background: var(--ef-paper);
   overflow: hidden;
@@ -255,7 +255,7 @@ html, body {
 
 .cover-kinetic-svg {
   position: absolute;
-  inset: -10px -20px -20px -20px;
+  inset: -10px -20px -20px;
   width: calc(100% + 40px);
   height: calc(100% + 30px);
   pointer-events: none;
@@ -269,14 +269,14 @@ html, body {
 
 .cover-wordmark {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 136px;
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: var(--ef-ink);
-  margin: 10px 0 0 0;
+  margin: 10px 0 0;
   display: flex;
   gap: 2px;
   overflow: hidden;
@@ -289,7 +289,7 @@ html, body {
 
 .cover-wordmark-hollow {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 58px;
   font-weight: 800;
   line-height: 1.05;
@@ -297,7 +297,7 @@ html, body {
   text-transform: uppercase;
   color: transparent;
   -webkit-text-stroke: 2.8px var(--ef-ink);
-  margin: 14px 0 0 0;
+  margin: 14px 0 0;
 }
 
 .cover-accent-rule {
@@ -344,7 +344,7 @@ html, body {
 
 .passive-panel-title {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 20px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -384,7 +384,7 @@ html, body {
 }
 .passive-card-name {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 25px;
   font-weight: 800;
   color: var(--ef-ink);
@@ -393,7 +393,7 @@ html, body {
 
 .passive-status-pill {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -442,7 +442,7 @@ html, body {
 .uml-stereotype-bg { fill: #FFFFFF; }
 .uml-stereotype {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 15px;
   font-weight: 800;
   fill: #3A3A3A;
@@ -451,7 +451,7 @@ html, body {
 }
 .uml-title {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 29px;
   font-weight: 800;
   fill: #141414;
@@ -459,7 +459,14 @@ html, body {
 .uml-sub { font-family: var(--ef-font-text); font-size: 18px; font-weight: 600; fill: #3A3A3A; }
 .uml-member { font-family: var(--ef-font-mono); font-size: 17px; font-weight: 600; fill: #141414; }
 .uml-member-muted { font-family: var(--ef-font-mono); font-size: 16px; font-weight: 600; fill: #3A3A3A; }
-.uml-code-line { font-family: var(--ef-font-mono); font-size: 16.5px; font-weight: 600; fill: #141414; }
+.uml-code-line {
+  font-family: var(--ef-font-mono);
+  font-size: 16.5px;
+  font-weight: 600;
+  fill: #141414;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 .uml-kw { fill: #0B57D0; font-weight: 800; }
 .uml-fn { fill: #6A1B9A; font-weight: 800; }
 .uml-str { fill: #0B6E4F; font-weight: 800; }
@@ -467,12 +474,12 @@ html, body {
 .uml-arrow { fill: none; stroke: #141414; stroke-width: 3.5; stroke-linecap: square; stroke-linejoin: miter; }
 .uml-dash-path { fill: none; stroke: #141414; stroke-width: 3.2; stroke-dasharray: 8 7; }
 .uml-head-solid { fill: #141414; stroke: none; }
-.uml-head-inherit { fill: #FFFFFF; stroke: #141414; stroke-width: 2.8; }
+.uml-head-inherit { fill: #84847E; stroke: #141414; stroke-width: 2.6; }
 
 .event-pill-bg { fill: var(--ef-signal); stroke: #141414; stroke-width: 3.2; }
 .event-pill-label {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 12px;
   font-weight: 800;
   fill: #141414;
@@ -481,7 +488,7 @@ html, body {
 }
 .event-pill-name {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 20px;
   font-weight: 800;
   fill: #141414;
@@ -512,7 +519,7 @@ html, body {
   align-items: center;
   border-bottom: 2.5px solid var(--ef-ink);
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -532,6 +539,8 @@ html, body {
   overflow: hidden;
   flex: 1;
   white-space: normal;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
 }
 .code-line {
   display: block;
@@ -553,8 +562,11 @@ html, body {
 .tok-type { color: #6A1B9A; font-weight: 800; }
 .tok-str  { color: #0B6E4F; font-weight: 700; }
 .tok-ann  { color: #B84A00; font-weight: 800; }
-.tok-cmt  { color: #4A4A44; font-style: italic; font-weight: 500; }
 .tok-fn   { color: #141414; font-weight: 800; }
+
+.pixel-sprite {
+  image-rendering: pixelated;
+}
 
 .console-box {
   background: var(--ef-cmd-bg);
@@ -568,7 +580,7 @@ html, body {
 }
 .console-box-head {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -609,7 +621,7 @@ html, body {
 }
 .app-card-eyebrow {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 15px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -617,7 +629,7 @@ html, body {
   text-transform: uppercase;
   margin-bottom: 4px;
 }
-.app-card-title { margin: 0 0 10px 0; font-size: 27px; font-weight: 800; color: var(--ef-ink); line-height: 1.2; }
+.app-card-title { margin: 0 0 10px; font-size: 27px; font-weight: 800; color: var(--ef-ink); line-height: 1.2; }
 .app-card-desc { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.48; color: var(--ef-ink); }
 .app-card-mini {
   height: 100%;
@@ -651,7 +663,7 @@ html, body {
 
 .dock-col-head {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 18px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -684,7 +696,7 @@ html, body {
 .dock-slot.is-selected { background: var(--ef-signal); border-width: 3px; }
 .dock-slot-empty {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 14px;
   font-weight: 700;
   color: var(--ef-ink-2);
@@ -695,7 +707,7 @@ html, body {
 .dock-card-title { font-size: 16px; font-weight: 800; color: var(--ef-ink); line-height: 1.2; margin-bottom: 4px; }
 .dock-card-sub {
   font-family: var(--ef-font-ui);
-  font-stretch: 112%;
+  font-stretch: semi-expanded;
   font-size: 12px;
   font-weight: 700;
   color: var(--ef-ink-2);
@@ -725,7 +737,7 @@ html, body {
 .stage-card-title { font-size: 34px; font-weight: 800; color: var(--ef-ink); margin: 0; }
 .stage-card-en {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 17px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -742,22 +754,21 @@ html, body {
   position: absolute;
   pointer-events: none;
   z-index: 40;
-  border: 3px solid var(--ef-ink);
-  background: var(--ef-signal);
+  border: 3.5px solid var(--ef-ink);
+  background: var(--ef-panel);
   opacity: 0;
+  visibility: hidden;
+  transform-origin: 0 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ef-font-ui);
-  font-stretch: 112%;
-  font-weight: 800;
-  font-size: 20px;
-  color: var(--ef-ink);
+  flex-direction: column;
+  padding: 18px 24px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px rgba(20, 20, 20, 0.22);
 }
 
 /* === Slide 10: Pure Thank You Showcase === */
 .thanks-shell {
-  padding: 46px 64px 56px 64px;
+  padding: 46px 64px 56px;
   justify-content: space-between;
   background: var(--ef-paper);
   overflow: hidden;
@@ -776,7 +787,7 @@ html, body {
 
 .thanks-en {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 138px;
   font-weight: 800;
   line-height: 0.92;
@@ -793,7 +804,7 @@ html, body {
   font-size: 46px;
   font-weight: 800;
   color: var(--ef-ink);
-  margin: 22px 0 0 0;
+  margin: 22px 0 0;
   padding: 8px 28px;
   background: var(--ef-signal);
   border: 3px solid var(--ef-ink);
@@ -801,7 +812,7 @@ html, body {
 
 .thanks-sub {
   font-family: var(--ef-font-ui);
-  font-stretch: 125%;
+  font-stretch: expanded;
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.16em;

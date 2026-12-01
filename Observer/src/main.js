@@ -108,7 +108,7 @@ if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', scheduleStableRelayout, { passive: true });
 }
 
-deck.initialize().then(() => {
+void deck.initialize().then(() => {
   scheduleStableRelayout();
   const current = deck.getCurrentSlide();
   const ctrl = controllers.get(current);
@@ -150,5 +150,3 @@ window.addEventListener('keydown', (e) => {
     if (ctrl) ctrl.replay();
   }
 });
-
-window.__observerDeck = deck;

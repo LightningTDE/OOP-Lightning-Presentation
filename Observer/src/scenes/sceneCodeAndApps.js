@@ -20,15 +20,48 @@ export function createJava1Scene(slideEl) {
     slideEl.querySelector('#j1-card-obs'),
     slideEl.querySelector('#j1-card-msg'),
   ];
+  const umlBoxes = [
+    slideEl.querySelector('#j1-uml-sub'),
+    slideEl.querySelector('#j1-uml-obs'),
+    slideEl.querySelector('#j1-uml-msg'),
+  ];
   const allLines = slideEl.querySelectorAll('.code-line');
 
+  let currentStep = 0;
+
   function applyStep(step) {
+    currentStep = step;
     pool.clear();
-    cards.forEach((c, i) => c.classList.toggle('is-focus', i === step));
-    const targetTag = String(step + 1);
+
+    // Step 0: Default clean frame (NO yellow highlight, NO fade!)
+    if (step === 0) {
+      cards.forEach((c) => c.classList.remove('is-focus'));
+      umlBoxes.forEach((b) => b && b.setAttribute('fill', '#FFFFFF'));
+      allLines.forEach((ln) => {
+        ln.classList.remove('is-hl');
+        ln.classList.remove('is-dim');
+      });
+      return;
+    }
+
+    // Steps 1, 2, 3: Focus Subject (1) -> Observer (2) -> Message (3)
+    const activeIdx = step - 1;
+    const targetTag = String(step);
+    cards.forEach((c, i) => c.classList.toggle('is-focus', i === activeIdx));
+    umlBoxes.forEach((b, i) => {
+      if (b) b.setAttribute('fill', i === activeIdx ? '#FFFA00' : '#FFFFFF');
+    });
+
     allLines.forEach((ln) => {
-      ln.classList.toggle('is-hl', ln.getAttribute('data-j1') === targetTag);
-      ln.classList.toggle('is-dim', false);
+      const tag = ln.getAttribute('data-j1');
+      if (!tag) {
+        ln.classList.remove('is-hl');
+        ln.classList.remove('is-dim');
+        return;
+      }
+      const match = tag === targetTag;
+      ln.classList.toggle('is-hl', match);
+      ln.classList.toggle('is-dim', !match);
     });
   }
 
@@ -47,7 +80,7 @@ export function createJava1Scene(slideEl) {
     },
     exit: () => pool.clear(),
     setStep: (s) => applyStep(s),
-    replay: () => applyStep(0),
+    replay: () => applyStep(currentStep),
   };
 }
 
@@ -57,16 +90,32 @@ export function createJava2Scene(slideEl) {
   const cardObs = slideEl.querySelector('#j2-card-obs');
   const lines = slideEl.querySelectorAll('.code-line');
 
+  let currentStep = 0;
+
   function applyStep(step) {
+    currentStep = step;
     pool.clear();
-    const key = String(step + 1);
-    cardSub.classList.toggle('is-focus', step === 0 || step === 1);
-    cardObs.classList.toggle('is-focus', step === 1);
+
+    // Step 0: Default clean frame (NO yellow highlight, NO fade!)
+    if (step === 0) {
+      cardSub.classList.remove('is-focus');
+      cardObs.classList.remove('is-focus');
+      lines.forEach((ln) => {
+        ln.classList.remove('is-hl');
+        ln.classList.remove('is-dim');
+      });
+      return;
+    }
+
+    const key = String(step);
+    cardSub.classList.toggle('is-focus', step === 1 || step === 2);
+    cardObs.classList.toggle('is-focus', step === 2);
 
     lines.forEach((ln) => {
+      const noDim = ln.getAttribute('data-no-dim') === 'true';
       const match = ln.getAttribute('data-j2') === key;
       ln.classList.toggle('is-hl', match);
-      ln.classList.toggle('is-dim', !match && ln.textContent.trim().length > 0);
+      ln.classList.toggle('is-dim', !match && !noDim && ln.textContent.trim().length > 0);
     });
   }
 
@@ -74,7 +123,7 @@ export function createJava2Scene(slideEl) {
     enter: () => applyStep(0),
     exit: () => pool.clear(),
     setStep: (s) => applyStep(s),
-    replay: () => applyStep(0),
+    replay: () => applyStep(currentStep),
   };
 }
 
@@ -105,6 +154,13 @@ export function createJava3Scene(slideEl) {
   let currentStep = 0;
 
   function highlightCode(step) {
+    if (step === 0) {
+      lines.forEach((ln) => {
+        ln.classList.remove('is-hl');
+        ln.classList.remove('is-dim');
+      });
+      return;
+    }
     const key = String(step);
     lines.forEach((ln) => {
       const match = ln.getAttribute('data-j3') === key;
@@ -118,7 +174,7 @@ export function createJava3Scene(slideEl) {
     pool.clear();
     highlightCode(step);
 
-    [o1, o2, slot1T, slot2T, msg1, msg2, out1, out2].forEach((el) => (el.style.opacity = '0'));
+    [sub, o1, o2, slot1T, slot2T, msg1, msg2, out1, out2].forEach((el) => (el.style.opacity = '0'));
     hideArrowInstant(link1, head1);
     hideArrowInstant(link2, head2);
     [slot1, slot2].forEach((s) => {
@@ -126,14 +182,21 @@ export function createJava3Scene(slideEl) {
       s.setAttribute('stroke-dasharray', '6 4');
       s.setAttribute('stroke', '#767670');
     });
-    sub.style.opacity = '1';
 
+    // Step 0: Clean frame only (NO highlight, subject NOT initialized yet) -> WAIT!
     if (step === 0) {
-      pool.track(animate(sub, { opacity: [0, 1], translateX: [-18, 0], duration: 640, ease: EF_SNAP }));
       return;
     }
 
+    // Step 1: Initialize subject
     if (step === 1) {
+      pool.track(animate(sub, { opacity: [0, 1], translateX: [-18, 0], duration: 640, ease: EF_SNAP }));
+      return;
+    }
+    sub.style.opacity = '1';
+
+    // Step 2: Initialize observer1 & observer2
+    if (step === 2) {
       pool.track(animate([o1, o2], { opacity: [0, 1], translateX: [18, 0], duration: 640, delay: stagger(180), ease: EF_SNAP }));
       return;
     }
@@ -141,7 +204,8 @@ export function createJava3Scene(slideEl) {
     o1.style.opacity = '1';
     o2.style.opacity = '1';
 
-    if (step === 2) {
+    // Step 3: Attach observers to subject
+    if (step === 3) {
       [slot1, slot2].forEach((s) => {
         s.setAttribute('fill', '#FFFA00');
         s.setAttribute('stroke-dasharray', '');
@@ -153,7 +217,7 @@ export function createJava3Scene(slideEl) {
       return;
     }
 
-    // Step 3: MSG packets emerge FROM behind subject and slide COMPLETELY INSIDE observer1 & observer2!
+    // Step 4: notifyUpdate -> MSG packets emerge FROM behind subject & slide COMPLETELY INSIDE observers!
     [slot1, slot2].forEach((s) => {
       s.setAttribute('fill', '#FFFA00');
       s.setAttribute('stroke-dasharray', '');
@@ -215,6 +279,7 @@ export function createRealWorldScene(slideEl) {
     const dots = slideEl.querySelectorAll('.rw-dot');
     dots.forEach((dot, idx) => {
       const pathId = dot.getAttribute('data-path');
+      /** @type {SVGGeometryElement | null} */
       const pathEl = slideEl.querySelector(`#${pathId}`);
       if (!pathEl) return;
       const total = pathEl.getTotalLength();

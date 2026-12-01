@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="vi" data-theme="light" data-ef-variant="projector-standard">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Observer Pattern — Interactive Presentation (Endfield UI Light)</title>
 </head>
 <body>
   <!-- Persistent Endfield Tri-Color Strip -->
-  <div class="ef-tri-strip" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="ef-tri-strip" aria-hidden="true"></div>
 
   <div class="reveal">
     <div class="slides">
@@ -110,38 +110,112 @@
               <!-- Full-Bleed 16:9 Game Stage SVG (5 standardized layers) -->
               <svg class="scene1-svg" viewBox="0 0 1500 720" preserveAspectRatio="xMidYMid slice">
                 <defs>
-                  <filter id="glow-rage" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="10" result="b" />
+                  <filter id="glow-rage" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="11" result="b" />
                     <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                   </filter>
+                  <filter id="hero-rage-glow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blurRed" />
+                    <feFlood flood-color="#FF2D20" flood-opacity="0.92" result="colRed" />
+                    <feComposite in="colRed" in2="blurRed" operator="in" result="glowRed" />
+                    <feGaussianBlur in="SourceAlpha" stdDeviation="16" result="blurAmber" />
+                    <feFlood flood-color="#FF7A00" flood-opacity="0.65" result="colAmber" />
+                    <feComposite in="colAmber" in2="blurAmber" operator="in" result="glowAmber" />
+                    <feMerge>
+                      <feMergeNode in="glowAmber" />
+                      <feMergeNode in="glowRed" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                  <radialGradient id="rage-aura-grad" cx="50%" cy="62%" r="55%">
+                    <stop offset="0%" stop-color="#FFFA00" stop-opacity="0.55" />
+                    <stop offset="42%" stop-color="#FF5500" stop-opacity="0.52" />
+                    <stop offset="76%" stop-color="#D91E18" stop-opacity="0.34" />
+                    <stop offset="100%" stop-color="#D91E18" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="rage-flame-outer" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#B3140E" stop-opacity="0.92" />
+                    <stop offset="55%" stop-color="#FF3B1F" stop-opacity="0.72" />
+                    <stop offset="100%" stop-color="#FF8A00" stop-opacity="0" />
+                  </linearGradient>
+                  <linearGradient id="rage-flame-inner" x1="0" y1="1" x2="0" y2="0">
+                    <stop offset="0%" stop-color="#FF6B00" stop-opacity="0.95" />
+                    <stop offset="60%" stop-color="#FFCC00" stop-opacity="0.78" />
+                    <stop offset="100%" stop-color="#FFFA00" stop-opacity="0" />
+                  </linearGradient>
                 </defs>
 
                 <!-- LAYER 1: Pixel-art Twilight Sunset Backdrop -->
                 <g data-layer="1-bg">
-                  <image href="./assets/scene1-bg.jpg" x="0" y="0" width="1500" height="720" preserveAspectRatio="xMidYMid slice" />
+                  <image href="./src/assets/scene1-bg.jpg" x="0" y="0" width="1500" height="720" preserveAspectRatio="xMidYMid slice" />
                 </g>
 
                 <!-- LAYER 2: Dotted Trigger Connectors (under characters & bush) -->
                 <g data-layer="2-paths">
-                  <path id="s1-link-slow" d="M 488,188 C 635,195 730,520 860,555" fill="none" stroke="#FFFA00" stroke-width="5.5" stroke-dasharray="11 9" opacity="0" />
-                  <path id="s1-link-rage" d="M 488,332 C 675,390 885,545 1045,515" fill="none" stroke="#FF3B30" stroke-width="5.5" stroke-dasharray="11 9" opacity="0" />
+                  <path id="s1-link-slow" d="M 488,188 C 635,195 730,492 860,528" fill="none" stroke="#FFFA00" stroke-width="5.5" stroke-dasharray="11 9" opacity="0" />
+                  <path id="s1-link-rage" d="M 488,332 C 630,470 795,605 1010,555" fill="none" stroke="#FF3B30" stroke-width="5.5" stroke-dasharray="11 9" opacity="0" />
                 </g>
 
-                <!-- LAYER 4a: HERO LAYER (Grounded on stone floor y=672! Behind Bush!) -->
+                <!-- LAYER 4a: HERO LAYER (Standing cleanly ON TOP of stone floor y=646! Behind Bush!) -->
                 <g data-layer="4-nodes">
-                  <g id="s1-hero-wrap" transform="translate(1060, 404)">
-                    <!-- Rage Aura (behind Hero sprite) -->
+                  <g id="s1-hero-wrap" transform="translate(1060, 378)">
+                    <!-- Rich Multi-Layer Rage Aura (behind Hero sprite) -->
                     <g id="s1-rage-aura" opacity="0">
-                      <ellipse cx="0" cy="140" rx="92" ry="132" fill="rgba(255, 45, 32, 0.42)" filter="url(#glow-rage)" />
-                      <path d="M -78,248 L -54,110 L -32,165 L 0,30 L 34,160 L 58,105 L 78,248 Z" fill="none" stroke="#FFFA00" stroke-width="4" />
+                      <!-- Fiery ground energy ring -->
+                      <ellipse id="s1-rage-ground" cx="0" cy="268" rx="108" ry="20" fill="rgba(255, 59, 48, 0.34)" stroke="#FF6B00" stroke-width="3.5" filter="url(#glow-rage)" />
+                      <!-- Soft radial heat halo -->
+                      <ellipse id="s1-rage-halo" cx="0" cy="148" rx="126" ry="158" fill="url(#rage-aura-grad)" filter="url(#glow-rage)" />
+                      <!-- Outer crimson flame tongues -->
+                      <path id="s1-flame-outer"
+                        d="M -96,268 C -114,205 -102,135 -74,92 C -78,125 -62,136 -54,104 C -46,56 -24,20 0,-18 C 24,22 46,58 54,104 C 62,136 78,122 74,88 C 104,132 114,204 96,268 Z"
+                        fill="url(#rage-flame-outer)" filter="url(#glow-rage)" />
+                      <!-- Mid fiery orange flames -->
+                      <path id="s1-flame-mid"
+                        d="M -72,268 C -86,214 -72,158 -48,122 C -46,144 -34,150 -28,122 C -18,76 -6,42 4,14 C 18,46 30,82 36,124 C 44,146 56,138 56,118 C 78,156 86,214 72,268 Z"
+                        fill="url(#rage-flame-inner)" />
+                      <!-- Inner core energy spike -->
+                      <path id="s1-flame-core"
+                        d="M -42,268 C -50,224 -36,184 -18,152 C -8,118 0,88 6,66 C 14,94 24,124 28,156 C 42,188 48,226 42,268 Z"
+                        fill="rgba(255, 250, 0, 0.48)" />
                     </g>
 
-                    <!-- Ground contact shadow directly on rocky ledge -->
-                    <ellipse cx="4" cy="268" rx="66" ry="13" fill="rgba(10,5,14,0.78)" />
+                    <!-- Ground contact shadow directly on top of stone floor edge -->
+                    <ellipse cx="4" cy="269" rx="64" ry="12" fill="rgba(10,5,14,0.82)" />
 
-                    <!-- Hero Sprite (feet at local y=270 -> world y=674 right on stone floor!) -->
+                    <!-- Hero Sprite (feet at local y=270 -> world y=648 cleanly ON stone floor!) -->
                     <g id="s1-hero-sprite">
-                      <image href="./assets/sprite-hero.png" x="-86" y="0" width="172" height="270" style="image-rendering: pixelated;" />
+                      <image href="./src/assets/sprite-hero.png" class="pixel-sprite" x="-86" y="0" width="172" height="270" />
+                    </g>
+
+                    <!-- Foreground Rage Buff Sparks, Upward Chevrons & ATK +50% Badge -->
+                    <g id="s1-rage-fx" opacity="0">
+                      <!-- Rising glowing embers -->
+                      <rect class="s1-ember" x="-78" y="210" width="9" height="9" fill="#FFFA00" stroke="#FF3B30" stroke-width="1.5" />
+                      <rect class="s1-ember" x="70" y="220" width="8" height="8" fill="#FF9500" stroke="#FF3B30" stroke-width="1.5" />
+                      <rect class="s1-ember" x="-52" y="160" width="7" height="7" fill="#FFFA00" />
+                      <rect class="s1-ember" x="54" y="175" width="9" height="9" fill="#FFFA00" stroke="#FF3B30" stroke-width="1.5" />
+                      <rect class="s1-ember" x="-88" y="130" width="6" height="6" fill="#FF6B00" />
+                      <rect class="s1-ember" x="84" y="140" width="7" height="7" fill="#FFFA00" />
+                      <rect class="s1-ember" x="-24" y="235" width="7" height="7" fill="#FFFA00" />
+                      <rect class="s1-ember" x="28" y="228" width="8" height="8" fill="#FF9500" />
+
+                      <!-- Rising upward buff chevrons (ATK UP) -->
+                      <g class="s1-buff-arrow" transform="translate(-96, 175)">
+                        <polyline points="-12,10 0,-4 12,10" fill="none" stroke="#FFFA00" stroke-width="4.5" stroke-linecap="square" />
+                        <polyline points="-12,24 0,10 12,24" fill="none" stroke="#FF6B00" stroke-width="4" stroke-linecap="square" />
+                      </g>
+                      <g class="s1-buff-arrow" transform="translate(96, 165)">
+                        <polyline points="-12,10 0,-4 12,10" fill="none" stroke="#FFFA00" stroke-width="4.5" stroke-linecap="square" />
+                        <polyline points="-12,24 0,10 12,24" fill="none" stroke="#FF6B00" stroke-width="4" stroke-linecap="square" />
+                      </g>
+
+                      <!-- Crisp Endfield RAGE ATK +50% Badge cleanly ABOVE HP bar -->
+                      <g transform="translate(0, -72)">
+                        <g id="s1-rage-badge">
+                          <polygon points="-92,-16 92,-16 92,10 82,20 -92,20" fill="#B3261E" stroke="#FFFA00" stroke-width="3" />
+                          <text x="0" y="8" text-anchor="middle" font-family="Saira, sans-serif" font-size="18" font-weight="800" letter-spacing="1.2" fill="#FFFA00">RAGE // ATK +50%</text>
+                        </g>
+                      </g>
                     </g>
 
                     <!-- HP Bar above Hero -->
@@ -152,20 +226,30 @@
                   </g>
                 </g>
 
-                <!-- LAYER 5: FOREGROUND BUSH (IN FRONT of Hero's legs!), PUMPKIN & SLASH FX -->
+                <!-- LAYER 5: FOREGROUND BUSH (IN FRONT of Hero's legs!), PUMPKIN & CENTERED SLASH FX -->
                 <g data-layer="5-overlays">
-                  <g id="s1-bush" transform="translate(860, 606)" opacity="0">
-                    <ellipse cx="0" cy="68" rx="122" ry="16" fill="rgba(10,5,15,0.76)" />
-                    <image href="./assets/sprite-bush.png" x="-132" y="-92" width="264" height="164" style="image-rendering: pixelated;" />
+                  <g id="s1-bush" transform="translate(860, 580)" opacity="0">
+                    <ellipse cx="0" cy="68" rx="122" ry="15" fill="rgba(10,5,15,0.78)" />
+                    <image href="./src/assets/sprite-bush.png" class="pixel-sprite" x="-132" y="-92" width="264" height="164" />
                   </g>
 
-                  <g id="s1-pumpkin" transform="translate(540, 340)" opacity="0">
-                    <image href="./assets/sprite-pumpkin.png" x="-78" y="-88" width="156" height="178" style="image-rendering: pixelated;" />
+                  <g id="s1-pumpkin" transform="translate(540, 320)" opacity="0">
+                    <image href="./src/assets/sprite-pumpkin.png" class="pixel-sprite" x="-78" y="-88" width="156" height="178" />
                   </g>
 
-                  <g id="s1-slash" transform="translate(1010, 495)" opacity="0">
-                    <path d="M -68,-62 L 68,56 M -52,58 L 62,-50" stroke="#FFFA00" stroke-width="12" stroke-linecap="square" />
-                    <path d="M -68,-62 L 68,56 M -52,58 L 62,-50" stroke="#FF3B30" stroke-width="5" stroke-linecap="square" />
+                  <!-- Centered directly on Hero torso (x=1060, y=506) -->
+                  <g id="s1-slash" transform="translate(1060, 506)" opacity="0">
+                    <circle id="s1-hit-ring" cx="0" cy="0" r="22" fill="none" stroke="#FFFA00" stroke-width="6" opacity="0" />
+                    <g id="s1-slash-a">
+                      <polygon points="-76,-68 78,58 64,72 -84,-52" fill="#FF3B30" />
+                      <polygon points="-70,-62 72,56 64,64 -76,-54" fill="#FFFA00" />
+                      <line x1="-66" y1="-58" x2="66" y2="56" stroke="#FFFFFF" stroke-width="4" stroke-linecap="square" />
+                    </g>
+                    <g id="s1-slash-b">
+                      <polygon points="72,-66 -74,64 -60,76 82,-52" fill="#FF3B30" />
+                      <polygon points="68,-60 -68,62 -60,68 74,-54" fill="#FFFA00" />
+                      <line x1="64" y1="-56" x2="-62" y2="60" stroke="#FFFFFF" stroke-width="4" stroke-linecap="square" />
+                    </g>
                   </g>
                 </g>
               </svg>
@@ -286,9 +370,10 @@
               </svg>
             </div>
 
-            <!-- Presenter-paced Fragment Triggers: Step 0 = Movement, Step 1 = Attack, Step 2 = Jump -->
+            <!-- Presenter-paced Fragment Triggers: Step 0 = Frame only, Step 1 = Movement, Step 2 = Attack, Step 3 = Jump -->
             <span class="fragment anim-trigger" data-step="1"></span>
             <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
           </div>
         </div>
       </section>
@@ -373,7 +458,7 @@
                     <line x1="95" y1="152" x2="565" y2="152" stroke="#767670" stroke-width="2" />
                     <text class="uml-member" x="105" y="184">attach(o: Observer, event: string): void</text>
                     <text class="uml-member" x="105" y="212">detach(o: Observer, event: string): void</text>
-                    <text class="uml-member" x="105" y="242" fill="#0B57D0">notify(event: string)  •••••••</text>
+                    <text class="uml-member" x="105" y="242" fill="#0B57D0">notify(event: string);</text>
                   </g>
 
                   <g id="f-callout" opacity="0">
@@ -418,12 +503,28 @@
                     <text class="uml-member-muted" x="966" y="582">subject.attach(this, <tspan class="uml-str">"Event2"</tspan>);</text>
                   </g>
                 </g>
+
+                <!-- LAYER 5: Animated Blue Dotted Connector from notify(event: string); into Callout Box -->
+                <g id="f-notify-dots" data-layer="5-overlays">
+                  <circle class="notify-dot" cx="344" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="360" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="376" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="392" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="408" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="424" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="440" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="456" cy="236" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="456" cy="251" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="456" cy="266" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="456" cy="281" r="3.6" fill="#0B57D0" opacity="0" />
+                </g>
               </svg>
             </div>
 
             <span class="fragment anim-trigger" data-step="1"></span>
             <span class="fragment anim-trigger" data-step="2"></span>
             <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
           </div>
         </div>
       </section>
@@ -445,26 +546,26 @@
 
           <div class="slide-body" style="gap:18px;">
             <div class="code-grid-3">
-              <article id="j1-card-sub" class="code-card is-focus">
+              <div id="j1-card-sub" class="code-card">
                 <div class="code-card-head"><span>SUBJECT</span><span class="code-card-file">Subject.java</span></div>
                 <pre class="code-block"><span class="code-line"><span class="tok-kw">public interface</span> <span class="tok-type">Subject</span> {</span>
 <span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">attach</span>(<span class="tok-type">Observer</span> o);</span>
 <span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">detach</span>(<span class="tok-type">Observer</span> o);</span>
 <span class="code-line" data-j1="1">  <span class="tok-kw">void</span> <span class="tok-fn">notifyUpdate</span>(<span class="tok-type">Message</span> m);</span>
 <span class="code-line">}</span></pre>
-              </article>
+              </div>
 
-              <article id="j1-card-obs" class="code-card">
+              <div id="j1-card-obs" class="code-card">
                 <div class="code-card-head"><span>OBSERVER</span><span class="code-card-file">Observer.java</span></div>
                 <pre class="code-block"><span class="code-line"><span class="tok-kw">public interface</span> <span class="tok-type">Observer</span> {</span>
 <span class="code-line" data-j1="2">  <span class="tok-kw">void</span> <span class="tok-fn">update</span>(<span class="tok-type">Message</span> m);</span>
 <span class="code-line">}</span></pre>
-              </article>
+              </div>
 
-              <article id="j1-card-msg" class="code-card">
+              <div id="j1-card-msg" class="code-card">
                 <div class="code-card-head"><span>MESSAGE</span><span class="code-card-file">Message.java</span></div>
                 <pre class="code-block"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">Message</span> {</span>
-<span class="code-line">  <span class="tok-kw">private</span> <span class="tok-type">String</span> messageContent;</span>
+<span class="code-line" data-j1="3">  <span class="tok-kw">private</span> <span class="tok-type">String</span> messageContent;</span>
 <span class="code-line"></span>
 <span class="code-line" data-j1="3">  <span class="tok-kw">public</span> <span class="tok-fn">Message</span>(<span class="tok-type">String</span> m) {</span>
 <span class="code-line" data-j1="3">    <span class="tok-kw">this</span>.messageContent = m;</span>
@@ -473,7 +574,7 @@
 <span class="code-line" data-j1="3">    <span class="tok-kw">return</span> messageContent;</span>
 <span class="code-line" data-j1="3">  }</span>
 <span class="code-line">}</span></pre>
-              </article>
+              </div>
             </div>
 
             <div class="ef-panel" style="height:122px; flex-shrink:0;">
@@ -487,11 +588,11 @@
                   <text x="1002" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#141414">update(m)</text>
                 </g>
                 <g data-layer="4-nodes">
-                  <rect x="110" y="26" width="270" height="64" fill="#FFFA00" stroke="#141414" stroke-width="3" />
+                  <rect id="j1-uml-sub" x="110" y="26" width="270" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" style="transition: fill 260ms ease;" />
                   <text x="245" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">«interface» Subject</text>
-                  <rect x="605" y="26" width="290" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                  <rect id="j1-uml-obs" x="605" y="26" width="290" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" style="transition: fill 260ms ease;" />
                   <text x="750" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">«interface» Observer</text>
-                  <rect x="1120" y="26" width="270" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" />
+                  <rect id="j1-uml-msg" x="1120" y="26" width="270" height="64" fill="#FFFFFF" stroke="#141414" stroke-width="3" style="transition: fill 260ms ease;" />
                   <text x="1255" y="66" text-anchor="middle" font-family="Saira, sans-serif" font-size="24" font-weight="800" fill="#141414">class Message</text>
                 </g>
               </svg>
@@ -499,6 +600,7 @@
 
             <span class="fragment anim-trigger" data-step="1"></span>
             <span class="fragment anim-trigger" data-step="2"></span>
+            <span class="fragment anim-trigger" data-step="3"></span>
           </div>
         </div>
       </section>
@@ -520,10 +622,10 @@
 
           <div class="slide-body">
             <div class="code-grid-2">
-              <article id="j2-card-sub" class="code-card is-focus">
+              <div id="j2-card-sub" class="code-card">
                 <div class="code-card-head"><span>CONCRETE SUBJECT</span><span class="code-card-file">ConcreteSubject.java</span></div>
-                <pre class="code-block" style="font-size:19px; line-height:1.48;"><span class="code-line"><span class="tok-kw">import</span> java.util.ArrayList; <span class="tok-kw">import</span> java.util.List;</span>
-<span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteSubject</span> <span class="tok-kw">implements</span> <span class="tok-type">Subject</span> {</span>
+                <pre class="code-block" style="font-size:19px; line-height:1.48;"><span class="code-line" data-no-dim="true"><span class="tok-kw">import</span> java.util.ArrayList; <span class="tok-kw">import</span> java.util.List;</span>
+<span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteSubject</span> <span class="tok-kw">implements</span> <span class="tok-type">Subject</span> {</span>
 <span class="code-line" data-j2="1">  <span class="tok-kw">private</span> <span class="tok-type">List&lt;Observer&gt;</span> observers = <span class="tok-kw">new</span> <span class="tok-type">ArrayList&lt;&gt;</span>();</span>
 <span class="code-line"></span>
 <span class="code-line" data-j2="1">  <span class="tok-ann">@Override</span> <span class="tok-kw">public void</span> <span class="tok-fn">attach</span>(<span class="tok-type">Observer</span> o) {</span>
@@ -537,12 +639,12 @@
 <span class="code-line" data-j2="2">      o.<span class="tok-fn">update</span>(m);</span>
 <span class="code-line" data-j2="2">    }</span>
 <span class="code-line" data-j2="2">  }</span>
-<span class="code-line">}</span></pre>
-              </article>
+<span class="code-line" data-no-dim="true">}</span></pre>
+              </div>
 
-              <article id="j2-card-obs" class="code-card">
+              <div id="j2-card-obs" class="code-card">
                 <div class="code-card-head"><span>CONCRETE OBSERVER</span><span class="code-card-file">ConcreteObserver.java</span></div>
-                <pre class="code-block" style="font-size:20px; line-height:1.58;"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteObserver</span> <span class="tok-kw">implements</span> <span class="tok-type">Observer</span> {</span>
+                <pre class="code-block" style="font-size:20px; line-height:1.58;"><span class="code-line" data-no-dim="true"><span class="tok-kw">public class</span> <span class="tok-type">ConcreteObserver</span> <span class="tok-kw">implements</span> <span class="tok-type">Observer</span> {</span>
 <span class="code-line">  <span class="tok-kw">private</span> <span class="tok-type">String</span> name;</span>
 <span class="code-line"></span>
 <span class="code-line">  <span class="tok-kw">public</span> <span class="tok-fn">ConcreteObserver</span>(<span class="tok-type">String</span> name) {</span>
@@ -554,11 +656,12 @@
 <span class="code-line" data-j2="2">    System.out.println(name +</span>
 <span class="code-line" data-j2="2">      <span class="tok-str">" received message: "</span> + m.getMessageContent());</span>
 <span class="code-line" data-j2="2">  }</span>
-<span class="code-line">}</span></pre>
-              </article>
+<span class="code-line" data-no-dim="true">}</span></pre>
+              </div>
             </div>
 
             <span class="fragment anim-trigger" data-step="1"></span>
+            <span class="fragment anim-trigger" data-step="2"></span>
           </div>
         </div>
       </section>
@@ -581,22 +684,22 @@
 
           <div class="slide-body">
             <div class="code-grid-2">
-              <article class="code-card">
+              <div class="code-card">
                 <div class="code-card-head"><span>CLIENT DRIVER</span><span class="code-card-file">ObserverPatternDemo.java</span></div>
                 <pre class="code-block" style="font-size:19.5px; line-height:1.58;"><span class="code-line"><span class="tok-kw">public class</span> <span class="tok-type">ObserverPatternDemo</span> {</span>
 <span class="code-line">  <span class="tok-kw">public static void</span> <span class="tok-fn">main</span>(<span class="tok-type">String</span>[] args) {</span>
-<span class="code-line" data-j3="0">    <span class="tok-type">ConcreteSubject</span> subject = <span class="tok-kw">new</span> <span class="tok-type">ConcreteSubject</span>();</span>
+<span class="code-line" data-j3="1">    <span class="tok-type">ConcreteSubject</span> subject = <span class="tok-kw">new</span> <span class="tok-type">ConcreteSubject</span>();</span>
 <span class="code-line"></span>
-<span class="code-line" data-j3="1">    <span class="tok-type">Observer</span> observer1 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteObserver</span>(<span class="tok-str">"Observer 1"</span>);</span>
-<span class="code-line" data-j3="1">    <span class="tok-type">Observer</span> observer2 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteObserver</span>(<span class="tok-str">"Observer 2"</span>);</span>
+<span class="code-line" data-j3="2">    <span class="tok-type">Observer</span> observer1 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteObserver</span>(<span class="tok-str">"Observer 1"</span>);</span>
+<span class="code-line" data-j3="2">    <span class="tok-type">Observer</span> observer2 = <span class="tok-kw">new</span> <span class="tok-type">ConcreteObserver</span>(<span class="tok-str">"Observer 2"</span>);</span>
 <span class="code-line"></span>
-<span class="code-line" data-j3="2">    subject.<span class="tok-fn">attach</span>(observer1);</span>
-<span class="code-line" data-j3="2">    subject.<span class="tok-fn">attach</span>(observer2);</span>
+<span class="code-line" data-j3="3">    subject.<span class="tok-fn">attach</span>(observer1);</span>
+<span class="code-line" data-j3="3">    subject.<span class="tok-fn">attach</span>(observer2);</span>
 <span class="code-line"></span>
-<span class="code-line" data-j3="3">    subject.<span class="tok-fn">notifyUpdate</span>(<span class="tok-kw">new</span> <span class="tok-type">Message</span>(<span class="tok-str">"First Message"</span>));</span>
+<span class="code-line" data-j3="4">    subject.<span class="tok-fn">notifyUpdate</span>(<span class="tok-kw">new</span> <span class="tok-type">Message</span>(<span class="tok-str">"First Message"</span>));</span>
 <span class="code-line">  }</span>
 <span class="code-line">}</span></pre>
-              </article>
+              </div>
 
               <div style="display:flex; flex-direction:column; gap:16px; min-height:0;">
                 <div class="ef-panel" style="flex:1; min-height:0;">
@@ -628,7 +731,7 @@
 
                     <!-- LAYER 4: Opaque Subject & Observer Nodes -->
                     <g data-layer="4-nodes">
-                      <g id="j3-sub">
+                      <g id="j3-sub" opacity="0">
                         <rect class="uml-box" x="30" y="120" width="230" height="196" />
                         <rect x="30" y="120" width="230" height="36" fill="#141414" />
                         <text x="145" y="144" text-anchor="middle" font-family="Saira, sans-serif" font-size="18" font-weight="800" fill="#FFFA00">subject : ConcreteSubject</text>
@@ -669,6 +772,7 @@
             <span class="fragment anim-trigger" data-step="1"></span>
             <span class="fragment anim-trigger" data-step="2"></span>
             <span class="fragment anim-trigger" data-step="3"></span>
+            <span class="fragment anim-trigger" data-step="4"></span>
           </div>
         </div>
       </section>
@@ -902,7 +1006,7 @@
                     <line x1="85" y1="146" x2="630" y2="146" stroke="#767670" stroke-width="2" />
                     <text class="uml-member" x="95" y="176" style="font-size:15.5px;">subscribe(skill: PassiveSkill, event: string): void</text>
                     <text class="uml-member" x="95" y="204" style="font-size:15.5px;">unsubscribe(skill: PassiveSkill, event: string): void</text>
-                    <text class="uml-member" x="95" y="234" fill="#0B57D0" style="font-size:16px;">notifySubscribers(event: string)  •••••••</text>
+                    <text class="uml-member" x="95" y="234" fill="#0B57D0" style="font-size:16px;">notifySubscribers(event: string);</text>
                   </g>
 
                   <g id="sol-callout" opacity="0">
@@ -948,6 +1052,20 @@
                     <text class="uml-member-muted" x="942" y="580">eventMgr.subscribe(this, <tspan class="uml-str">"HealthChange"</tspan>);</text>
                   </g>
                 </g>
+
+                <!-- LAYER 5: Animated Blue Dotted Connector from notifySubscribers(event: string); into Callout Box -->
+                <g id="sol-notify-dots" data-layer="5-overlays">
+                  <circle class="notify-dot" cx="426" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="442" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="458" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="474" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="490" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="506" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="522" cy="228" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="522" cy="243" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="522" cy="258" r="3.6" fill="#0B57D0" opacity="0" />
+                  <circle class="notify-dot" cx="522" cy="273" r="3.6" fill="#0B57D0" opacity="0" />
+                </g>
               </svg>
             </div>
 
@@ -955,6 +1073,7 @@
             <span class="fragment anim-trigger" data-step="2"></span>
             <span class="fragment anim-trigger" data-step="3"></span>
             <span class="fragment anim-trigger" data-step="4"></span>
+            <span class="fragment anim-trigger" data-step="5"></span>
           </div>
         </div>
       </section>
@@ -1007,6 +1126,7 @@
             <span class="fragment anim-trigger" data-step="3"></span>
             <span class="fragment anim-trigger" data-step="4"></span>
             <span class="fragment anim-trigger" data-step="5"></span>
+            <span class="fragment anim-trigger" data-step="6"></span>
           </div>
         </div>
       </section>
@@ -1041,6 +1161,6 @@
     </div>
   </div>
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

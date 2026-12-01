@@ -1,11 +1,9 @@
-import { animate, createTimeline, cubicBezier, stagger } from 'animejs';
+import { animate, cubicBezier, stagger } from 'animejs';
 
 // Endfield UI mechanical easing curves (from endfield-ui/assets/tokens.json)
 export const EF_SNAP = cubicBezier(0.16, 1, 0.3, 1);
 export const EF_MECH = cubicBezier(0.7, 0, 0.2, 1);
 export const EF_EASE = cubicBezier(0.25, 0.72, 0.2, 1);
-
-export const prefersReducedMotion = () => false;
 
 /**
  * Tracks active Anime.js animations/timers for a slide so leaving or stepping
@@ -35,7 +33,7 @@ export class SlideMotionPool {
       try {
         if (typeof item.pause === 'function') item.pause();
         if (typeof item.cancel === 'function') item.cancel();
-      } catch (_) {
+      } catch {
         // ignore already-finished animations
       }
     }
@@ -43,7 +41,8 @@ export class SlideMotionPool {
   }
 }
 
-export function prepStroke(el) {
+/** @param {SVGGeometryElement} el */
+function prepStroke(el) {
   if (!el || typeof el.getTotalLength !== 'function') return 0;
   const len = el.getTotalLength();
   el.style.strokeDasharray = `${len}`;
@@ -79,7 +78,7 @@ export function drawStroke(pool, els, opts = {}) {
   });
 
   const anim = animate(list, {
-    strokeDashoffset: [(el, i) => lengths[i], 0],
+    strokeDashoffset: [(_, i) => lengths[i], 0],
     duration: opts.duration ?? 760,
     delay: opts.delay ?? 0,
     ease: opts.ease ?? EF_MECH,
@@ -145,10 +144,27 @@ export function hideArrowInstant(shaftEl, headEl) {
   }
 }
 
+export function fadeOutArrow(pool, shaftEl, headEl, opts = {}) {
+  const targets = [shaftEl, headEl].filter(Boolean);
+  if (!targets.length) return null;
+  return pool.track(
+    animate(targets, {
+      opacity: [1, 0],
+      duration: opts.duration ?? 480,
+      delay: opts.delay ?? 0,
+      ease: opts.ease ?? EF_MECH,
+    })
+  );
+}
+
 /**
  * Travel an SVG <g> element along an SVG <path> in pure viewBox coordinates.
  * Place packet in Layer 3 (below Layer 4 opaque boxes) and extend guide path
  * inside both Source & Target boxes so packets smoothly emerge and slide inside!
+ * @param {SlideMotionPool} pool
+ * @param {SVGElement} pillEl
+ * @param {SVGGeometryElement} pathEl
+ * @param {object} [opts]
  */
 export function travelAlongPath(pool, pillEl, pathEl, opts = {}) {
   if (!pillEl || !pathEl || typeof pathEl.getTotalLength !== 'function') return null;
@@ -212,4 +228,4 @@ export function pulseBox(pool, rectEl, color = '#FFFA00', holdMs = 760) {
   }, holdMs);
 }
 
-export { animate, createTimeline, stagger };
+export { animate, stagger };

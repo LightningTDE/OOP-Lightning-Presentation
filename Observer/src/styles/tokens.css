@@ -9,7 +9,7 @@
   font-family: 'Saira';
   src: url('../fonts/Saira.ttf') format('truetype');
   font-weight: 100 900;
-  font-stretch: 50% 125%;
+  font-stretch: ultra-condensed expanded;
   font-display: swap;
 }
 
@@ -22,12 +22,10 @@
   --ef-ink: #141414;
   --ef-ink-2: #3A3A3A;
   --ef-rule: #767670;
-  --ef-border: #141414;
 
   /* === Signal & Semantic Accents (High-contrast projector-safe) === */
   --ef-signal: #FFFA00;        /* Fill ONLY with --ef-on-signal ink + dark border */
   --ef-on-signal: #141414;     /* 16.7:1 on #FFFA00 */
-  --ef-trace: #141414;         /* Active trace line on light */
   --ef-tag-bg: #141414;
   --ef-tag-fg: #FFFFFF;
   --ef-danger: #B3261E;        /* 6.5:1 on #FFFFFF — Disadvantage / Alert / Stop */
@@ -35,28 +33,12 @@
   --ef-pro: #0B6E4F;           /* 6.2:1 on #FFFFFF — Advantage / Active Sync */
   --ef-pro-soft: #E9F7F1;
 
-  /* === Event & Syntax Accent Tokens (All >= 5.2:1 on #FFFFFF) === */
-  --ef-ev-blue: #0B57D0;       /* 6.6:1 on #FFFFFF */
-  --ef-ev-blue-soft: #EBF2FF;
-  --ef-ev-orange: #B84A00;     /* 5.3:1 on #FFFFFF */
-  --ef-ev-purple: #6A1B9A;     /* 8.5:1 on #FFFFFF */
-
-  /* === Endfield Constant Strip (Top bar / Slide divider ONLY) === */
+  /* === Endfield Constant Strip & Console === */
   --ef-cmd-bg: #141414;
   --ef-cmd-fg: #F4F4F2;
   --ef-tri-a: #FF00F0;
   --ef-tri-b: #FFFA00;
   --ef-tri-c: #00FFA2;
-
-  /* === Patterns & Structural Geometry === */
-  --ef-radius: 0px;            /* Strict Endfield invariant: ZERO rounded corners */
-  --ef-cut-sm: 8px;
-  --ef-cut-md: 12px;
-  --ef-cut-lg: 24px;
-  --ef-cut-frame: 32px;
-  --ef-stroke-thin: 2px;       /* Boosted from 1px for blurry projectors */
-  --ef-stroke-std: 2.5px;
-  --ef-stroke-heavy: 3.5px;
 
   /* === Typography (Vietnamese + Wide Geometric Latin) === */
   --ef-font-ui: 'Saira', 'Be Vietnam Pro', sans-serif;
@@ -65,24 +47,13 @@
 
   /* === Projector Type Scale (Designed for 1600x900 logical Reveal stage) === */
   --ef-t-eyebrow: 17px;
-  --ef-t-field: 18px;
-  --ef-t-code: 21px;
   --ef-t-body: 24px;
-  --ef-t-h2: 30px;
   --ef-t-h1: 44px;
-  --ef-t-display: 144px;
 
   /* === Endfield Mechanical Easing === */
-  --ef-snap: cubic-bezier(0.16, 1, 0.3, 1);
   --ef-mech: cubic-bezier(0.7, 0, 0.2, 1);
-  --ef-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  /* === Hatch Pattern === */
-  --ef-hatch: repeating-linear-gradient(
-    -45deg,
-    transparent 0 6px,
-    rgba(20, 20, 20, 0.24) 6px 8px
-  );
+  /* === Danger Hatch Pattern === */
   --ef-hatch-danger: repeating-linear-gradient(
     -45deg,
     transparent 0 6px,

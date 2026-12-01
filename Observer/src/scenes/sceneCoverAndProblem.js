@@ -167,12 +167,26 @@ export function createProblemScene(slideEl) {
   const bush = slideEl.querySelector('#s1-bush');
   const pumpkin = slideEl.querySelector('#s1-pumpkin');
   const slash = slideEl.querySelector('#s1-slash');
+  const slashA = slideEl.querySelector('#s1-slash-a');
+  const slashB = slideEl.querySelector('#s1-slash-b');
+  const hitRing = slideEl.querySelector('#s1-hit-ring');
   const heroWrap = slideEl.querySelector('#s1-hero-wrap');
   const heroSprite = slideEl.querySelector('#s1-hero-sprite');
   const hpFill = slideEl.querySelector('#s1-hp-fill');
   const rageAura = slideEl.querySelector('#s1-rage-aura');
+  const rageFx = slideEl.querySelector('#s1-rage-fx');
+  const rageBadge = slideEl.querySelector('#s1-rage-badge');
+  const flameOuter = slideEl.querySelector('#s1-flame-outer');
+  const flameMid = slideEl.querySelector('#s1-flame-mid');
+  const flameCore = slideEl.querySelector('#s1-flame-core');
+  const rageGround = slideEl.querySelector('#s1-rage-ground');
+  const embers = Array.from(slideEl.querySelectorAll('.s1-ember'));
+  const buffArrows = Array.from(slideEl.querySelectorAll('.s1-buff-arrow'));
   const linkSlow = slideEl.querySelector('#s1-link-slow');
   const linkRage = slideEl.querySelector('#s1-link-rage');
+
+  const HERO_GROUND_Y = 378; // feet at y = 378 + 270 = 648, cleanly ON TOP of stone ledge (y=646)
+  const BUSH_GROUND_Y = 580; // base at y = 580 + 72 = 652, right on stone floor in front of Hero legs
 
   let currentStep = 0;
 
@@ -191,18 +205,37 @@ export function createProblemScene(slideEl) {
     pillRage.textContent = 'STANDBY';
 
     bush.style.opacity = '0';
-    bush.setAttribute('transform', 'translate(860, 606) scale(0.35)');
+    bush.setAttribute('transform', `translate(860, ${BUSH_GROUND_Y}) scale(0.35)`);
 
     pumpkin.style.opacity = '0';
-    pumpkin.setAttribute('transform', 'translate(540, 340)');
+    pumpkin.setAttribute('transform', 'translate(540, 320)');
 
     slash.style.opacity = '0';
-    // Hero feet solidly planted on rocky platform (y=404 -> feet at y=674!)
-    heroWrap.setAttribute('transform', 'translate(1060, 404)');
+    if (slashA) slashA.style.opacity = '0';
+    if (slashB) slashB.style.opacity = '0';
+    if (hitRing) {
+      hitRing.style.opacity = '0';
+      hitRing.setAttribute('r', '22');
+    }
+
+    heroWrap.setAttribute('transform', `translate(1060, ${HERO_GROUND_Y})`);
     heroSprite.style.transform = '';
+    heroSprite.removeAttribute('filter');
     setHp(100, '#00E676');
 
     rageAura.style.opacity = '0';
+    if (rageFx) rageFx.style.opacity = '0';
+    [flameOuter, flameMid, flameCore, rageGround].forEach((el) => {
+      if (el) el.style.transform = '';
+    });
+    embers.forEach((em) => {
+      em.style.transform = '';
+      em.style.opacity = '0';
+    });
+    buffArrows.forEach((ar) => {
+      ar.style.opacity = '0';
+    });
+
     linkSlow.style.opacity = '0';
     linkRage.style.opacity = '0';
   }
@@ -216,6 +249,163 @@ export function createProblemScene(slideEl) {
         ease: 'inOutSine',
       })
     );
+  }
+
+  function playCenteredSlash() {
+    slash.style.opacity = '1';
+    if (slashA) {
+      slashA.style.transformOrigin = '0px 0px';
+      pool.track(
+        animate(slashA, {
+          opacity: [0, 1, 1, 0],
+          scale: [0.35, 1.08, 1.0, 0.95],
+          duration: 520,
+          ease: EF_SNAP,
+        })
+      );
+    }
+    if (slashB) {
+      slashB.style.transformOrigin = '0px 0px';
+      pool.track(
+        animate(slashB, {
+          opacity: [0, 1, 1, 0],
+          scale: [0.35, 1.08, 1.0, 0.95],
+          duration: 520,
+          delay: 90,
+          ease: EF_SNAP,
+        })
+      );
+    }
+    if (hitRing) {
+      const rState = { r: 18, o: 0.95 };
+      pool.track(
+        animate(rState, {
+          r: 108,
+          o: 0,
+          duration: 480,
+          ease: EF_EASE,
+          onUpdate: () => {
+            hitRing.setAttribute('r', rState.r.toFixed(1));
+            hitRing.style.opacity = rState.o.toFixed(2);
+          },
+        })
+      );
+    }
+    // Brief impact knockback recoil on Hero
+    pool.track(
+      animate(heroSprite, {
+        translateX: [0, 14, -6, 0],
+        duration: 360,
+        ease: EF_MECH,
+      })
+    );
+  }
+
+  function activateRageBuffFX() {
+    heroSprite.setAttribute('filter', 'url(#hero-rage-glow)');
+
+    // Fade in aura & foreground buff visuals
+    pool.track(animate(rageAura, { opacity: [0, 1], duration: 520, ease: EF_SNAP }));
+    if (rageFx) {
+      pool.track(animate(rageFx, { opacity: [0, 1], duration: 520, ease: EF_SNAP }));
+    }
+    if (rageBadge) {
+      pool.track(
+        animate(rageBadge, {
+          opacity: [0, 1],
+          translateY: [14, 0],
+          duration: 540,
+          ease: EF_SNAP,
+        })
+      );
+    }
+
+    // Continuous fiery flame breathing loops (origin anchored at ground y=268)
+    if (flameOuter) {
+      flameOuter.style.transformOrigin = '0px 268px';
+      pool.track(
+        animate(flameOuter, {
+          scaleY: [0.92, 1.08, 0.96, 1.05, 0.92],
+          scaleX: [0.96, 1.05, 0.98, 1.03, 0.96],
+          duration: 1450,
+          loop: true,
+          ease: 'inOutSine',
+        })
+      );
+    }
+    if (flameMid) {
+      flameMid.style.transformOrigin = '0px 268px';
+      pool.track(
+        animate(flameMid, {
+          scaleY: [1.06, 0.9, 1.1, 0.95, 1.06],
+          scaleX: [1.04, 0.94, 1.03, 0.97, 1.04],
+          duration: 1120,
+          loop: true,
+          ease: 'inOutSine',
+        })
+      );
+    }
+    if (flameCore) {
+      flameCore.style.transformOrigin = '0px 268px';
+      pool.track(
+        animate(flameCore, {
+          scaleY: [0.88, 1.14, 0.92],
+          opacity: [0.65, 1, 0.65],
+          duration: 880,
+          loop: true,
+          ease: 'inOutSine',
+        })
+      );
+    }
+    if (rageGround) {
+      rageGround.style.transformOrigin = '0px 268px';
+      pool.track(
+        animate(rageGround, {
+          scaleX: [0.94, 1.08, 0.94],
+          opacity: [0.7, 1, 0.7],
+          duration: 1300,
+          loop: true,
+          ease: 'inOutSine',
+        })
+      );
+    }
+
+    // Rising embers
+    embers.forEach((em, idx) => {
+      pool.track(
+        animate(em, {
+          translateY: [10, -155 - (idx % 3) * 28],
+          translateX: [0, (idx % 2 === 0 ? -1 : 1) * (10 + (idx % 3) * 6)],
+          opacity: [0, 1, 0.85, 0],
+          scale: [0.6, 1.15, 0.4],
+          duration: 1550 + (idx % 4) * 260,
+          delay: idx * 210,
+          loop: true,
+          ease: EF_EASE,
+        })
+      );
+    });
+
+    // Upward buff arrows on Hero flanks
+    buffArrows.forEach((ar, idx) => {
+      const baseX = idx === 0 ? -96 : 96;
+      const baseY = idx === 0 ? 175 : 165;
+      const st = { dy: 24, o: 0 };
+      pool.track(
+        animate(st, {
+          dy: [28, -56],
+          o: [0, 1, 1, 0],
+          duration: 1650,
+          delay: idx * 420,
+          loop: true,
+          ease: EF_EASE,
+          onUpdate: () => {
+            ar.setAttribute('transform', `translate(${baseX}, ${(baseY + st.dy).toFixed(1)})`);
+            ar.style.opacity = st.o.toFixed(2);
+          },
+        })
+      );
+    });
   }
 
   function runStep(step) {
@@ -238,7 +428,7 @@ export function createProblemScene(slideEl) {
     }
 
     if (step === 1) {
-      // 1. Twilight bush grows solidly on rocky platform (Layer 5 IN FRONT of Hero!)
+      // 1. Twilight bush grows solidly on stone ledge (Layer 5 IN FRONT of Hero's legs!)
       const bState = { s: 0.25 };
       bush.style.opacity = '1';
       pool.track(
@@ -247,12 +437,12 @@ export function createProblemScene(slideEl) {
           duration: 680,
           ease: EF_SNAP,
           onUpdate: () => {
-            bush.setAttribute('transform', `translate(860, 606) scale(${bState.s.toFixed(3)})`);
+            bush.setAttribute('transform', `translate(860, ${BUSH_GROUND_Y}) scale(${bState.s.toFixed(3)})`);
           },
         })
       );
 
-      // 2. Hero walks smoothly along the stone floor into/behind the bush (y stays grounded at 404!)
+      // 2. Hero walks smoothly along the stone floor into/behind the bush (y stays grounded at 378!)
       const hState = { x: 1060 };
       pool.track(
         animate(hState, {
@@ -261,7 +451,7 @@ export function createProblemScene(slideEl) {
           delay: 420,
           ease: EF_MECH,
           onUpdate: () => {
-            heroWrap.setAttribute('transform', `translate(${hState.x.toFixed(1)}, 404)`);
+            heroWrap.setAttribute('transform', `translate(${hState.x.toFixed(1)}, ${HERO_GROUND_Y})`);
           },
           onComplete: () => {
             cardSlow.className = 'passive-card is-active-slow';
@@ -278,33 +468,32 @@ export function createProblemScene(slideEl) {
     }
 
     if (step === 2) {
-      // Hero stands grounded on right; Pumpkin swoops in -> strikes -> HP drops -> Rage activates!
-      heroWrap.setAttribute('transform', 'translate(1060, 404)');
+      // Hero stands grounded on stone floor; Pumpkin swoops in -> centered X-slash -> HP drops -> Rich Rage FX!
+      heroWrap.setAttribute('transform', `translate(1060, ${HERO_GROUND_Y})`);
 
-      const pState = { x: 540, y: 330 };
+      const pState = { x: 540, y: 315 };
       pumpkin.style.opacity = '1';
       pool.track(
         animate(pState, {
-          x: 875,
-          y: 475,
+          x: 878,
+          y: 448,
           duration: 1050,
           ease: EF_MECH,
           onUpdate: () => {
             pumpkin.setAttribute('transform', `translate(${pState.x.toFixed(1)}, ${pState.y.toFixed(1)})`);
           },
           onComplete: () => {
-            slash.style.opacity = '1';
-            pool.track(animate(slash, { opacity: [1, 0], duration: 560, ease: EF_MECH }));
+            playCenteredSlash();
 
-            const hover = { y: 475 };
+            const hover = { y: 448 };
             pool.track(
               animate(hover, {
-                y: [475, 456, 475],
+                y: [448, 430, 448],
                 duration: 2100,
                 loop: true,
                 ease: 'inOutSine',
                 onUpdate: () => {
-                  pumpkin.setAttribute('transform', `translate(875, ${hover.y.toFixed(1)})`);
+                  pumpkin.setAttribute('transform', `translate(878, ${hover.y.toFixed(1)})`);
                 },
               })
             );
@@ -327,7 +516,7 @@ export function createProblemScene(slideEl) {
                   pillSlow.textContent = 'INACTIVE';
                   pillRage.textContent = 'ACTIVE';
 
-                  rageAura.style.opacity = '1';
+                  activateRageBuffFX();
                   drawStroke(pool, linkRage, { duration: 820, keepDash: true });
                   startHeroIdle();
                 },
